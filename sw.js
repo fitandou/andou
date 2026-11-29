@@ -1,11 +1,12 @@
 /* Service worker do Andou! – permite instalar o app e abrir mesmo offline.
    Para publicar uma versão nova do app, aumente o número em CACHE. */
-const CACHE='andou-v6';
+const CACHE='andou-v7';
 const SHELL=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','badge-96.png'];
-const CDN=['unpkg.com','cdn.jsdelivr.net','fonts.googleapis.com','fonts.gstatic.com','bryllim.github.io'];   /* bryllim.github.io = quadros dos exercícios da Academia (funcionam offline depois de vistos) */
+const OPT=['exercicios-pt.json'];   /* textos dos exercícios (passo a passo, dicas, músculos): entra no cache se existir, sem travar a instalação se faltar */
+const CDN=['unpkg.com','cdn.jsdelivr.net','fonts.googleapis.com','fonts.gstatic.com','raw.githubusercontent.com'];   /* jsdelivr/raw.githubusercontent = ilustrações dos exercícios da Academia (RepDB), que funcionam offline depois de vistas */
 
 self.addEventListener('install',e=>{
-  e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL).then(()=>Promise.all(OPT.map(u=>c.add(u).catch(()=>{}))))).then(()=>self.skipWaiting()));
 });
 self.addEventListener('activate',e=>{
   e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim()));
@@ -22,10 +23,14 @@ self.addEventListener('fetch',e=>{
       .catch(()=>caches.match('index.html').then(r=>r||caches.match('./'))));
     return;
   }
-  /* arquivos estáticos e bibliotecas: usa o cache e atualiza em segundo plano */
+  /* ilustrações dos exercícios (pasta ex/ do site, jsDelivr e raw.githubusercontent): nunca mudam. Se já estão no cache, responde direto, sem ir à rede */
+  const isEx=(same&&/\/ex\//.test(url.pathname))||(!same&&(url.hostname==='cdn.jsdelivr.net'||url.hostname==='raw.githubusercontent.com')&&/\/images\//.test(url.pathname));
+  if(isEx){
+    e.respondWith(caches.open(CACHE).then(ch=>ch.match(req).then(hit=>hit||fetch(req).then(r=>{if(r&&(r.ok||r.type==='opaque'))ch.put(req,r.clone());return r}))));
+    return;
+  }
+  /* demais arquivos estáticos e bibliotecas: usa o cache e atualiza em segundo plano */
   e.respondWith(caches.open(CACHE).then(ch=>ch.match(req).then(hit=>{
-    /* quadros dos exercícios nunca mudam: se já estão no cache, responde direto, sem rebaixar (o app pré-carrega ~160 deles ao abrir) */
-    if(hit&&url.hostname==='bryllim.github.io'&&hit.type!=='opaque')return hit;
     const net=fetch(req).then(r=>{if(r&&(r.ok||r.type==='opaque'))ch.put(req,r.clone());return r}).catch(()=>hit);
     return hit||net;
   })));
