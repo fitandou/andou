@@ -196,6 +196,9 @@ main{touch-action:pan-y pinch-zoom}
 .gyscr .gy-art .gyan{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto}
 .gyscr .gy-low{display:flex;flex-direction:column;gap:.5rem;flex:0 0 auto}
 .gy-big{font-size:clamp(3.25rem,13vh,6rem)}
+.gy-ld-hint{line-height:1.2}
+@media (max-height:760px){.hasld .gy-tip{display:none}}
+@media (max-height:640px),(orientation:landscape) and (max-height:520px){.gy-ld-hint{display:none}}
 .gy-tip{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 @media (max-height:640px){.gy-tip{-webkit-line-clamp:2}.gy-b{padding-top:.5rem!important;padding-bottom:.5rem!important}}
 @media (max-height:520px){.gy-tip{display:none}}
@@ -2101,19 +2104,23 @@ const MASCOT_LIST=[
   {id:'porquinho',name:'Porquinho Cofrinho',icon:'🐷',rar:'comum',min_level:9,price:700,fx:['coin']},
   {id:'gato',name:'Gato Malhado',icon:'🐱',rar:'incomum',min_level:12,price:1000,fx:['xp','evento']},
   {id:'coelho',name:'Coelho Veloz',icon:'🐰',rar:'incomum',min_level:15,price:1500,fx:['plano','desc']},
+  {id:'macaco',name:'Macaco Ginasta',icon:'🐒',rar:'incomum',min_level:16,price:1800,fx:['rec','kmcoin']},
   {id:'poodle',name:'Poodle Elegante',icon:'🐩',rar:'incomum',min_level:18,price:2200,fx:['coin','vel']},
   {id:'papagaio',name:'Papagaio Tagarela',icon:'🦜',rar:'incomum',min_level:21,price:3200,fx:['xp','pxp']},
   {id:'pinguim',name:'Pinguim Deslizante',icon:'🐧',rar:'incomum',min_level:24,price:4500,fx:['desc','kmxp']},
   {id:'pastor',name:'Pastor Atleta',icon:'🐕',rar:'raro',min_level:27,price:6500,fx:['subida','coin','kmcoin']},
+  {id:'touro',name:'Touro Forte',icon:'🐂',rar:'raro',min_level:30,price:8000,fx:['rec','xp','conc']},
   {id:'raposa',name:'Raposa Esperta',icon:'🦊',rar:'raro',min_level:32,price:9500,fx:['evento','xp','conc']},
   {id:'panda',name:'Panda Zen',icon:'🐼',rar:'raro',min_level:37,price:13500,fx:['subida','xp','pxp']},
   {id:'lobo',name:'Lobo Solitário',icon:'🐺',rar:'raro',min_level:42,price:19000,fx:['horda','subida','vel']},
   {id:'urso',name:'Urso Montanhês',icon:'🐻',rar:'raro',min_level:47,price:26000,fx:['subida','coin','conc']},
   {id:'coruja',name:'Coruja Noturna',icon:'🦉',rar:'epico',min_level:52,price:36000,fx:['xp','evento','pxp','kmxp']},
+  {id:'gorila',name:'Gorila Malhado',icon:'🦍',rar:'epico',min_level:55,price:42000,fx:['rec','subida','conc','kmxp']},
   {id:'tigre',name:'Tigre Faminto',icon:'🐯',rar:'epico',min_level:58,price:50000,fx:['desc','plano','vel','conc']},
   {id:'leao',name:'Leão Imponente',icon:'🦁',rar:'epico',min_level:64,price:70000,fx:['coin','kmcoin','conc','evento']},
   {id:'aguia',name:'Águia Veloz',icon:'🦅',rar:'epico',min_level:70,price:98000,fx:['desc','plano','subida','horda']},
   {id:'dragao',name:'Dragãozinho',icon:'🐲',rar:'lendario',min_level:76,price:135000,fx:['xp','coin','subida','conc','horda']},
+  {id:'cavalo',name:'Cavalo de Força',icon:'🐎',rar:'lendario',min_level:80,price:160000,fx:['rec','xp','coin','kmxp','conc']},
   {id:'unicornio',name:'Unicórnio',icon:'🦄',rar:'lendario',min_level:84,price:190000,fx:['xp','pxp','kmxp','evento','vel']},
   {id:'trex',name:'T-Rex Veloz',icon:'🦖',rar:'lendario',min_level:92,price:260000,fx:['subida','desc','plano','horda','kmcoin']},
   {id:'dragao-anc',name:'Dragão Ancestral',icon:'🐉',rar:'mitico',min_level:100,price:400000,fx:['xp','coin','desc','subida','plano','evento']}];
@@ -2132,15 +2139,16 @@ const PET_ATTR={
   pxp:{n:'Aprendiz rápido',ic:'paw-print',lo:5,hi:25,f:'pct',d:'de XP para o próprio mascote (evolui mais rápido)'},
   horda:{n:'Faro anti-zumbi',ic:'skull',lo:2,hi:10,f:'pct',neg:1,d:'de velocidade do zumbi na Fuga da Horda'},
   kmcoin:{n:'Engrenagem por km',ic:'cog',lo:.5,hi:4,f:'km',u:'engrenagens',d:'a cada km pedalado'},
-  kmxp:{n:'XP por km',ic:'sparkles',lo:1,hi:8,f:'km',u:'XP',d:'a cada km pedalado'}};
+  kmxp:{n:'XP por km',ic:'sparkles',lo:1,hi:8,f:'km',u:'XP',d:'a cada km pedalado'},
+  rec:{n:'Caçador de recordes',ic:'trophy',lo:10,hi:60,f:'flat',u:'engrenagens e XP',d:'por recorde pessoal batido na academia'}};
 /* nível do mascote: sobe com o XP dos treinos feitos com ele equipado */
 const PET_MAX=20,petCost=l=>Math.round(260*Math.pow(l,1.3));
 function petInfo(xp){xp=+xp||0;let l=1,r=xp;while(l<PET_MAX&&r>=petCost(l)){r-=petCost(l);l++}const max=l>=PET_MAX;return{l,cur:max?0:r,need:petCost(l),pct:max?1:Math.min(1,r/petCost(l)),max}}
 const PD=p=>(p.pets&&typeof p.pets==='object'&&!Array.isArray(p.pets))?p.pets:(p.pets={});
 const petXpOf=(p,id)=>+((p&&p.pets&&p.pets[id])||{}).xp||0;
 const petVal=(id,rar,l)=>{const a=PET_ATTR[id];return Math.round((a.lo+(a.hi-a.lo)*(l-1)/(PET_MAX-1))*RARITY[rar].m*10)/10};
-const cardTxt=(id,v)=>{const a=PET_ATTR[id],s=v.toFixed(1).replace('.',',').replace(/,0$/,'');return a.f==='km'?'+'+s+'/km':(a.neg?'−':'+')+s+'%'};
-const attrTxt=(id,v)=>{const a=PET_ATTR[id],s=v.toFixed(1).replace('.',',').replace(/,0$/,'');return a.f==='km'?'+'+s+' '+a.u+'/km':(a.neg?'−':'+')+s+'%'};
+const cardTxt=(id,v)=>{const a=PET_ATTR[id],s=v.toFixed(1).replace('.',',').replace(/,0$/,'');return a.f==='km'?'+'+s+'/km':a.f==='flat'?'+'+s+'/recorde':(a.neg?'−':'+')+s+'%'};
+const attrTxt=(id,v)=>{const a=PET_ATTR[id],s=v.toFixed(1).replace('.',',').replace(/,0$/,'');return a.f==='km'?'+'+s+' '+a.u+'/km':a.f==='flat'?'+'+s+' '+a.u+'/recorde':(a.neg?'−':'+')+s+'%'};
 /* bônus ativos do mascote equipado ({id: valor}); em cache porque factor() roda várias vezes por segundo */
 const NOFX=Object.freeze({});let _pf={k:'',v:NOFX};
 function petFx(p=profile()){const m=p&&MASCOTS[p.mascot];if(!m||!m.fx.length)return NOFX;const xp=petXpOf(p,m.id),k=m.id+':'+xp;
@@ -2190,7 +2198,7 @@ function attrsOverlay(){const p=profile(),m=p&&MASCOTS[p.mascot],box=(h,body)=>`
 /* acesos = bônus em efeito agora (subida/plano/descida dependem da inclinação do trecho; zumbi só na Fuga da Horda); os demais ficam esmaecidos */
 function updAttrs(g){const box=document.getElementById('m-attrs');if(!box)return;const k=INT[S.inten].k;
   box.querySelectorAll('[data-a]').forEach(e=>{const id=e.dataset.a;let on=true;
-    if(id==='subida')on=g>0&&k>0;else if(id==='plano')on=Math.abs(g)<1.5;else if(id==='desc')on=g<=-1.5;else if(id==='horda')on=S.wo.mode==='horda';
+    if(id==='subida')on=g>0&&k>0;else if(id==='plano')on=Math.abs(g)<1.5;else if(id==='desc')on=g<=-1.5;else if(id==='horda')on=S.wo.mode==='horda';else if(id==='rec')on=false;
     e.classList.toggle('off',!on)})}
 /* as molduras/aros giram em loop por CSS; ao trocar de aba o DOM é recriado e a animação voltaria ao zero.
    Aqui toda animação recém-criada é alinhada ao relógio do documento, então a fase continua de onde estava. */
@@ -2241,6 +2249,7 @@ function mascotCard(m,p,lv,coins){const own=ownsItem(p,'mascot:'+m.id),on=p.masc
 
 /* o que cada atributo faz (texto longo do card expandido) */
 const PET_WHAT={
+  rec:'Só vale na academia: cada vez que você bate um recorde pessoal de carga ou repetições, o mascote soma engrenagens e XP fixos ao treino.',
   xp:'Multiplica o XP de tudo que você ganha nos treinos (distância, velocidade, eventos e conclusão da rota). Seu nível de corredor sobe mais rápido.',
   coin:'Multiplica as engrenagens de tudo que você ganha nos treinos. Mais engrenagens para gastar na Loja.',
   subida:'Nas subidas, reduz a perda de velocidade virtual por esse percentual: as ladeiras pesam menos na sua velocidade.',
@@ -2268,8 +2277,9 @@ const GYM_FX={
   plano:{k:'t',w:'Em exercícios cronometrados (prancha, cardio, isometria), aumenta engrenagens e XP por esse percentual.',s:'eng. e XP em exercícios por tempo',on:c=>c.work&&c.x.t==='t'},
   evento:{k:'t',w:'Na última série de cada exercício, aumenta engrenagens e XP por esse percentual.',s:'eng. e XP na última série do exercício',on:c=>c.work&&c.last},
   vel:{k:'t',w:'Nos exercícios de cardio e HIIT, aumenta as engrenagens por esse percentual.',s:'engrenagens no cardio e HIIT',on:c=>c.work&&c.x.g==='car'},
+  rec:{w:'A cada recorde pessoal batido (carga ou repetições), soma engrenagens e XP fixos ao treino.',s:'eng. e XP por recorde batido',on:()=>true},
   horda:{k:'t',w:'Em exercícios de abdômen e alongamento, aumenta engrenagens e XP por esse percentual.',s:'eng. e XP em abdômen e alongamento',on:c=>c.work&&GY_CORE.has(c.x.g)}};
-const gyTxt=(id,v)=>{const a=PET_ATTR[id],s=v.toFixed(1).replace('.',',').replace(/,0$/,'');return a.f==='km'?'+'+s+' '+a.u+'/série':'+'+s+'%'};
+const gyTxt=(id,v)=>{const a=PET_ATTR[id],s=v.toFixed(1).replace('.',',').replace(/,0$/,'');return a.f==='km'?'+'+s+' '+a.u+'/série':a.f==='flat'?'+'+s+' eng. e XP/recorde':'+'+s+'%'};
 function mascotAct(k,id){closeModal();if(k==='buy')buyMascot(id);else if(k==='on')equipMascot(id);else equipMascot('')}
 /* card centralizado com os detalhes do mascote (abre ao tocar no card da Loja) */
 function mascotDetail(id){const p=profile(),m=MASCOTS[id];if(!p||!m)return;
@@ -2372,9 +2382,27 @@ const BADGES=[
   B("Academia · Hábito","gypet10","Dupla de Treino","Treine 10 vezes na academia com um mascote equipado.","paw-print","prata","gPet",10,"treinos"),
   B("Academia · Variedade","gygrp5","Treino Variado","Treine 5 grupos musculares diferentes.","layers","bronze","gGrp",5,"grupos"),
   B("Academia · Variedade","gygrp9","Corpo Todo","Treine os 9 grupos: peito, costas, ombros, bíceps, tríceps, pernas, glúteos, panturrilhas e abdômen.","layers","ouro","gGrp",9,"grupos"),
+  B("Academia · Carga","gypr1","Novo Recorde","Supere uma marca anterior de carga ou repetições em um exercício.","trending-up","bronze","gPr",1,"recorde"),
+  B("Academia · Carga","gypr10","Quebrador de Marcas","Bata 10 recordes pessoais na academia.","trending-up","prata","gPr",10,"recordes"),
+  B("Academia · Carga","gypr50","Máquina de Recordes","Bata 50 recordes pessoais na academia.","trophy","ouro","gPr",50,"recordes"),
+  B("Academia · Carga","gyvol1","Uma Tonelada","Levante 1.000 kg no total em um único treino (carga × repetições).","dumbbell","prata","gBestVol",1000,"kg"),
+  B("Academia · Carga","gyvol10","Dez Toneladas","Some 10.000 kg levantados na academia (carga × repetições).","dumbbell","bronze","gVol",10000,"kg"),
+  B("Academia · Carga","gyvol100","Cem Toneladas","Some 100.000 kg levantados na academia.","crown","ouro","gVol",100000,"kg"),
+  B("Academia · Extras","gywks4","Um Mês Sem Falhar","Cumpra a meta semanal por 4 semanas seguidas.","calendar-check","prata","gWkStreak",4,"semanas"),
+  B("Academia · Extras","gywks8","Dois Meses de Ferro","Cumpra a meta semanal por 8 semanas seguidas.","star","ouro","gWkStreak",8,"semanas"),
+  B("Academia · Extras","gywks12","Trimestre Perfeito","Cumpra a meta semanal por 12 semanas seguidas.","crown","platina","gWkStreak",12,"semanas"),
+  B("Academia · Extras","gygw6","Semana Variada","Treine 6 grupos musculares diferentes na mesma semana.","layers","bronze","gBestGrp",6,"grupos"),
+  B("Academia · Extras","gygw8","Semana Equilibrada","Treine 8 grupos musculares diferentes na mesma semana.","layers","prata","gBestGrp",8,"grupos"),
+  B("Academia · Extras","gygw10","Mapa Completo","Treine os 10 grupos do mapa muscular na mesma semana.","activity","ouro","gBestGrp",10,"grupos"),
+  B("Academia · Extras","gysw5","Adaptável","Troque exercícios durante o treino 5 vezes.","repeat","bronze","gSwap",5,"trocas"),
+  B("Academia · Extras","gysw25","Mestre da Troca","Troque exercícios durante o treino 25 vezes.","repeat","prata","gSwap",25,"trocas"),
+  B("Academia · Extras","gyvoz10","Ouvinte","Treine 10 vezes com a voz ligada.","volume-2","bronze","gVoz",10,"treinos"),
+  B("Academia · Extras","gyoff1","Pronto para Tudo","Baixe os exercícios para usar sem internet.","download","bronze","gOff",1,"download"),
+  B("Academia · Extras","gyearly5","Madrugador","Comece 5 treinos de academia antes das 7h.","sunrise","bronze","gEarly",5,"treinos"),
+  B("Academia · Extras","gynight5","Coruja da Academia","Comece 5 treinos de academia depois das 21h.","moon","prata","gNight",5,"treinos"),
   B("Academia · Variedade","gycar10","Coração a Mil","Faça 10 treinos com exercícios de cardio.","heart-pulse","prata","gCar",10,"treinos"),
   B("Academia · Variedade","gyalo10","Flexível","Faça 10 treinos com alongamento.","activity","prata","gAlo",10,"treinos")];
-const BADGE_CATS=['Treinos','Distância','Tempo','Velocidade','Subida','Desafios','Hábito','Exploração e nível','Mascotes e perfil','Academia · Treinos','Academia · Esforço','Academia · Hábito','Academia · Variedade'];
+const BADGE_CATS=['Treinos','Distância','Tempo','Velocidade','Subida','Desafios','Hábito','Exploração e nível','Mascotes e perfil','Academia · Treinos','Academia · Esforço','Academia · Hábito','Academia · Carga','Academia · Variedade','Academia · Extras'];
 const BADGE_MAX_PIN=3;
 const dayNum=t=>Math.floor((t-new Date(t).getTimezoneOffset()*6e4)/864e5);   /* dia local como número inteiro: dias seguidos diferem de 1 */
 /* estatísticas de quem já tinha histórico: refeitas a partir dos treinos salvos (velocidade máxima e subida são aproximadas) */
@@ -2403,12 +2431,16 @@ function achBackfillGym(p,A){const s=A.s,y=gyD(p),L=y.log,sum=k=>L.reduce((a,x)=
   const ok=Object.keys(wk).filter(k=>wk[k].size>=y.goal).map(Number);s.gwk=ok.length;s.gwkLast=ok.length?Math.max(...ok):0}
 /* fim de um treino de academia: soma nas estatísticas acumuladas e devolve as medalhas novas */
 function achGym(p,g,ok,secs,kcal,pet,pg){const A=ACH(p),s=A.s,add=(k,v)=>{s[k]=(+s[k]||0)+v},y=gyD(p);
+  {const v=Math.round(g.vol||0);if(v>0){add('gvol',v);if(v>(+s.gbestvol||0))s.gbestvol=v}if(g.pr)add('gpr',g.pr)}
   add('gn',1);add('gsecs',secs);add('gkc',kcal);add('gsets',g.sets);if(ok)add('gok',1);if(secs>(+s.gbestSecs||0))s.gbestSecs=secs;if(pet)add('gpet',1);if(pg)add('gpg',1);
   const its=ok?g.w.it:g.w.it.slice(0,g.i+1),gs=new Set(its.map(it=>(GY_BY[it[0]]||{}).g));
   if(!Array.isArray(s.gGrp))s.gGrp=[];gs.forEach(k=>{if(GY_MUSC.has(k)&&!s.gGrp.includes(k))s.gGrp.push(k)});
   if(gs.has('car'))add('gcar',1);if(gs.has('alo'))add('galo',1);
   const ws=gyWeek().getTime(),days=new Set([...y.log.filter(x=>x.d>=ws).map(x=>gyDay(x.d)),...(p.history||[]).filter(h=>h.date>=ws).map(h=>gyDay(h.date))]);
-  if(days.size>=y.goal&&s.gwkLast!==ws){s.gwkLast=ws;add('gwk',1)}
+  if(days.size>=y.goal&&s.gwkLast!==ws){s.gwkStreak=(s.gwkLast&&gyWkOf(s.gwkLast)===gyWkOf(ws-7*864e5))?(+s.gwkStreak||0)+1:1;if(s.gwkStreak>(+s.gwkBest||0))s.gwkBest=s.gwkStreak;s.gwkLast=ws;add('gwk',1)}
+  {const mp=gyMapWeek(p),n=GY_MG.filter(([k])=>mp[k]>0).length;if(n>(+s.gbestgrp||0))s.gbestgrp=n}
+  if(g.sw)add('gswap',g.sw);if(gyVozOn()&&window.speechSynthesis)add('gvoz',1);
+  {const hr=new Date(Date.now()-secs*1000).getHours();if(hr<7)add('gearly',1);if(hr>=21)add('gnight',1)}
   return achCheck(p,A)}
 /* estrutura de conquistas do perfil; na primeira vez refaz as estatísticas pelo histórico e já desbloqueia o que for devido (sem recursão: achCheck recebe A) */
 function ACH(p){if(!p.ach||typeof p.ach!=='object'||Array.isArray(p.ach))p.ach={};const A=p.ach;
@@ -2421,7 +2453,7 @@ function achCtx(p,A){const s=A.s,own=p.owned||[];
     streak:s.bestStreak||0,early:s.early||0,night:s.night||0,rotas:(s.routes||[]).length,recs:s.recs||0,lv:lvInfo(G(p).xp).l,
     petN:own.filter(k=>k.startsWith('mascot:')).length,petLv:Math.max(0,...Object.values(PD(p)).map(o=>petInfo(+(o||{}).xp||0).l)),
     frames:own.filter(k=>k.startsWith('frame:')).length,peso:(p.wlog||[]).length,
-    gn:s.gn||0,gOk:s.gok||0,gH:(s.gsecs||0)/3600,gBestH:(s.gbestSecs||0)/3600,gSets:s.gsets||0,gKc:s.gkc||0,gWk:s.gwk||0,gPg:s.gpg||0,gPet:s.gpet||0,gGrp:(s.gGrp||[]).length,gCar:s.gcar||0,gAlo:s.galo||0}}
+    gn:s.gn||0,gOk:s.gok||0,gVol:s.gvol||0,gWkStreak:s.gwkBest||0,gBestGrp:s.gbestgrp||0,gSwap:s.gswap||0,gVoz:s.gvoz||0,gEarly:s.gearly||0,gNight:s.gnight||0,gOff:s.goff||0,gBestVol:s.gbestvol||0,gPr:s.gpr||0,gH:(s.gsecs||0)/3600,gBestH:(s.gbestSecs||0)/3600,gSets:s.gsets||0,gKc:s.gkc||0,gWk:s.gwk||0,gPg:s.gpg||0,gPet:s.gpet||0,gGrp:(s.gGrp||[]).length,gCar:s.gcar||0,gAlo:s.galo||0}}
 /* desbloqueia o que já atingiu a meta; devolve as medalhas novas */
 function achCheck(p,A=ACH(p)){const c=achCtx(p,A),out=[];
   BADGES.forEach(b=>{if(!A.u[b.id]&&(c[b.k]||0)>=b.g){A.u[b.id]=Date.now();out.push(b)}});return out}
@@ -2784,7 +2816,7 @@ window.addEventListener('pagehide',()=>{if(S.mr.ch)mrSendEv('bye',{})});
    · O catálogo embutido (GY_EX) tem nome em português, grupo, equipamento, nível, MET e marcas de segurança; passo a passo, dicas e músculos vêm do arquivo exercicios-pt.json (textos do RepDB
      traduzidos para português do Brasil; fica ao lado do index.html e é carregado só quando alguém abre o detalhe de um exercício). GY_OLD/GY_ALI convertem IDs antigos (workout-guide e free-exercise-db) de treinos já salvos.
    · Calorias: MET do RepDB × peso do perfil × tempo — exercício com o MET de cada um, descanso/preparo com 1,5.
-   · Dados: G(p).gym = {log:[sessões], cus:[treinos criados], goal:meta de treinos/semana} dentro do JSON "game" que já sincroniza
+   · Dados: G(p).gym = {log:[sessões], cus:[treinos criados], goal:meta de treinos/semana, ld:{cargas e recordes por exercício}} dentro do JSON "game" que já sincroniza
      com o Supabase (não precisa de SQL novo). Recompensa: engrenagens e XP por minuto + bônus ao concluir (GYM), com XP do mascote.
    ===================================================================================================================== */
 const GY_RSHA='240f80216db18050f19d9cd8402ca126476d2b96';
@@ -2792,8 +2824,8 @@ const GY_RB='https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@'+GY_RSHA+'/';  
 const GY_RB2='https://raw.githubusercontent.com/RepDB/exercise-dataset/'+GY_RSHA+'/';          /* reserva, se a principal falhar */
 const GY_CDN=GY_RB+'images/flat/',GY_CDN2=GY_RB2+'images/flat/',GY_LOC='ex/';
 /* GY_LOCAL: a pasta ex/ existe no site? (null = testando; enquanto não sabe, usa a CDN). Cópias locais são ~2,6x mais leves e ficam no cache do app. */
-let GY_LOCAL=null;
-try{fetch(GY_LOC+'push-up-start.webp',{method:'HEAD',cache:'no-store'}).then(r=>{GY_LOCAL=r.ok&&/image/.test(r.headers.get('content-type')||'')}).catch(()=>{GY_LOCAL=false})}catch(e){GY_LOCAL=false}
+let GY_LOCAL=null,GY_LOCALP;
+try{GY_LOCALP=fetch(GY_LOC+'push-up-start.webp',{method:'HEAD',cache:'no-store'}).then(r=>{GY_LOCAL=r.ok&&/image/.test(r.headers.get('content-type')||'')}).catch(()=>{GY_LOCAL=false})}catch(e){GY_LOCAL=false;GY_LOCALP=Promise.resolve()}
 const GY_G={pei:'Peito',cos:'Costas',omb:'Ombros',bic:'Bíceps',tri:'Tríceps',per:'Pernas',glu:'Glúteos',pan:'Panturrilhas',abd:'Abdômen',ant:'Antebraço',car:'Cardio',alo:'Alongamento'};
 const GY_E={c:'Peso corporal',h:'Halteres',b:'Barra',m:'Máquina',k:'Cabo',o:'Corda',e:'Elástico',a:'Aeróbico',p:'Barra fixa',w:'Parede',t:'Toalha',d:'Anilha',l:'Kettlebell',r:'Batente',x:'Caixa/degrau',n:'Banco',i:'Cadeira',s:'Bola suíça',z:'Outros equipamentos'};
 const GY_Q={dumbbell:'Halteres',barbell:'Barra',kettlebell:'Kettlebell',cable:'Cabo',pull_up_bar:'Barra fixa',ez_bar:'Barra W',resistance_band:'Elástico',smith_machine:'Smith',flat_bench:'Banco',loop_band:'Mini band',suspension_trainer:'TRX',rings:'Argolas',bosu_ball:'Bosu',stability_ball:'Bola suíça',leg_press:'Leg press',dip_station:'Paralelas',plates:'Anilha',leg_curl:'Mesa flexora',dip_machine:'Máquina de mergulho',battle_rope:'Corda naval',lat_pulldown_machine:'Puxador',plyo_box:'Caixa',hack_squat:'Hack squat',treadmill:'Esteira',leg_extension:'Cadeira extensora',standing_calf_raise_machine:'Máquina de panturrilha',shoulder_press_machine:'Máquina de ombros',plate_loaded_lateral_raise_machine:'Máquina de elevação lateral',sled:'Trenó',ab_wheel:'Roda abdominal',air_bike:'Air bike',assisted_pullup_machine:'Máquina assistida',chest_press_machine:'Máquina de supino',seated_row_machine:'Máquina de remada',bicycle:'Bicicleta',elliptical:'Elíptico',trap_bar:'Barra hexagonal',hip_abduction_machine:'Cadeira abdutora',hip_adduction_machine:'Cadeira adutora',jump_rope:'Corda de pular',back_extension_machine:'Máquina lombar',bicep_curl_machine:'Máquina de bíceps',chest_fly_machine:'Máquina de crucifixo',preacher_curl_machine:'Máquina Scott',reverse_fly_machine:'Máquina de voador inverso',ab_crunch_machine:'Máquina de abdominal',tricep_extension_machine:'Máquina de tríceps',medicine_ball:'Medicine ball',slam_ball:'Slam ball',wall_ball:'Wall ball',glute_ham_developer:'Banco GHD',pec_deck:'Voador (peck deck)',donkey_calf_raise_machine:'Máquina burro',hip_thrust_machine:'Máquina de elevação de quadril',plate_loaded_dip_machine:'Máquina de mergulho (carga)',shrug_machine:'Máquina de encolhimento',climbing_rope:'Corda de escalada',wrist_roller:'Rolo de punho',sandbag:'Saco de areia',seated_calf_raise_machine:'Panturrilha sentado (máquina)',ski_erg:'SkiErg',stair_climber:'Escada ergométrica',stationary_bike:'Bicicleta ergométrica',rower:'Remo'};
@@ -3663,9 +3695,12 @@ function academia(){const p=profile(),y=gyD(p),s=gyStats(p),W=gyW();
    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mt-4">${box('calendar-check','Dias de treino',s.act+'/'+y.goal,s.act>=y.goal?'text-emerald-300':'text-neon')}${box('timer','Tempo (semana)',s.min+' min')}${box('flame','Calorias',s.kc.toLocaleString('pt-BR')+' kcal')}${box('zap','Sequência',s.st+' dia'+(s.st===1?'':'s'))}</div>
    <div class="text-[11px] text-zinc-500 mt-3">Os dias da semana ficam na Home. A sequência e a meta contam academia e pedal. Pedal na semana: ${s.rides} treino${s.rides===1?'':'s'}${s.km?' · '+s.km.toFixed(1)+' km':''}.</div></section>
   ${awCard()}
+  ${gyMapCard()}
   <section class="space-y-2"><div class="flex items-center justify-between gap-2"><h3 class="font-display text-2xl font-bold">Treinos criados</h3>${y.cus.length?`<span class="text-xs text-zinc-500">${y.cus.length} treino${y.cus.length===1?'':'s'} · deslize para o lado</span>`:''}</div>${y.cus.length?`<div class="chips flex gap-3 overflow-x-auto pb-2 snap-x" style="-webkit-overflow-scrolling:touch">${y.cus.map(w=>gyCard(w,W,'w-[min(78vw,280px)] shrink-0 snap-start')).join('')}</div>`:'<div class="p-6 text-center text-sm text-zinc-400 border border-dashed border-line rounded-2xl">Você ainda não criou treinos. Use o "Personal virtual" ou "Criar treino" abaixo para montar o seu.</div>'}</section>
   <section id="gy-wsec" class="space-y-3">${gyWsec()}</section>
   <section class="rounded-2xl bg-panel border border-line p-4"><div class="flex items-center gap-2 mb-1"><i data-lucide="library" class="w-5 h-5 text-neon"></i><h3 class="font-display text-2xl font-bold">Biblioteca de exercícios</h3></div><p class="text-sm text-zinc-400 mb-3">${GY_EX.length} exercícios com ilustração animada (${GY_LIST.length} dá para fazer com o seu equipamento). Toque para ver a execução, os músculos e o passo a passo.</p>
+   <button onclick="gyOffUI()" class="w-full mb-3 py-2.5 rounded-xl border border-line text-sm font-semibold text-zinc-200 flex items-center justify-center gap-2"><i data-lucide="download" class="w-4 h-4 text-neon"></i>Usar offline (baixar exercícios)</button>
+   <button onclick="gyPrUI()" class="w-full mb-3 py-2.5 rounded-xl border border-line text-sm font-semibold text-zinc-200 flex items-center justify-center gap-2"><i data-lucide="trending-up" class="w-4 h-4 text-neon"></i>Meus recordes e cargas</button>
    <input oninput="S.gl.q=this.value;S.gl.n=18;S.gl.x=false;gyLibUpd()" value="${esc(S.gl.q)}" placeholder="Buscar exercício" aria-label="Buscar exercício" class="${IN} mb-3"><div id="gy-lib">${gyLib()}</div></section>
   <p class="text-[11px] text-zinc-500 text-center">Exercícios e ilustrações: <a href="https://repdb.co" target="_blank" rel="nofollow noopener" style="text-decoration:underline">Exercise data by RepDB (repdb.co)</a> · Sons: <a href="https://github.com/wyzowl/sfx-kit" target="_blank" rel="noopener" style="text-decoration:underline">SFX Kit</a> (CC0). Calorias são estimativas por MET e variam com a intensidade. Em caso de dor, pare; se tiver condição de saúde, consulte um profissional.</p></div>`}
 function gyCard(w0,W,cls=''){const w=w0.pg?awEff(w0):w0,e=gyEst(w,W),rw=gyRew(e.secs,1);return `<article class="rounded-2xl bg-panel border border-line overflow-hidden flex flex-col ${cls}">${gyGrid(w)}
@@ -3717,6 +3752,7 @@ function gyExModal(id){const x=GY_BY[id];if(!x)return;const W=gyW(),ch='px-2 py-
   vr=x.v?GY_EX.filter(y=>y.v===x.v&&y.id!==x.id&&y.g===x.g).sort((a,b)=>Math.abs(a.f-x.f)-Math.abs(b.f-x.f)||(b.q===x.q)-(a.q===x.q)).slice(0,6):[];
   openModal(`<div class="space-y-3">${gyAnim(id)}<div><h2 class="font-display text-3xl font-bold leading-tight">${esc(x.n)}</h2><div class="flex gap-1.5 flex-wrap mt-1.5"><span class="${ch}">${GY_G[x.g]}</span><span class="${ch} inline-flex items-center gap-1">${x.q?`<img src="${GY_RB}images/equipment/${x.q.replace(/_/g,'-')}.webp" alt="" class="w-4 h-4 rounded bg-white object-contain" onerror="this.remove()">`:''}${gyEq(x)}</span><span class="${ch}">${x.t==='t'?'Por tempo':'Por repetições'}</span><span class="${ch}">${GY_DF[x.f]}</span>${x.k==='o'?`<span class="${ch}">Olímpico</span>`:x.k==='p'?`<span class="${ch}">Pliométrico</span>`:''}</div></div>
    <p class="text-sm text-zinc-300">${esc(gyTip(x))}</p><p class="text-xs text-zinc-500">Gasto estimado: ~${Math.round(x.m*W/6)} kcal a cada 10 min de execução (MET ${x.m}, com o seu peso).</p>
+   ${gyLdBox(x)}
    <div id="gx-more" data-id="${x.id}"><p class="text-xs text-zinc-500">Carregando músculos e passo a passo…</p></div>
    ${vr.length?`<div><div class="text-[11px] uppercase tracking-wider text-neon mb-1.5">Variações</div><div class="grid grid-cols-3 gap-2">${vr.map(y=>`<button onclick="gyExModal('${y.id}')" class="text-left rounded-lg bg-ink border border-line overflow-hidden">${gyThumb(y.id,'sq !rounded-none')}<div class="p-1.5 text-[11px] leading-tight line-clamp-2">${esc(y.n)}</div></button>`).join('')}</div></div>`:''}
    <p class="text-[10px] text-zinc-600">Exercise data by <a href="https://repdb.co" target="_blank" rel="nofollow noopener" style="text-decoration:underline">RepDB (repdb.co)</a></p>
@@ -3937,6 +3973,161 @@ function awSave(){const a=S.aw,n=(a.name||'').trim();if(!n){toast('Dê um nome')
   if(a.apply){const p=profile();p.rem=p.rem&&p.rem.d?p.rem:{on:false,t:'18:00',d:[],w:true,set:1};p.rem.d=a.dow.slice();p.rem.m={};a.dow.forEach(d=>{p.rem.m[d]='g'})}
   gySave();closeModal();render();toast('Programa criado');setTimeout(awProg,350)}
 /* ---------- execução guiada ---------- */
+/* ---------- carga por exercício, histórico e recordes ----------
+   Dados: G(p).gym.ld = { idDoExercício: { h: [[data, kg, repetições], …] (últimos 30), pr: [kg, repetições, data] (melhor marca) } } — vai junto no JSON "game" que já sincroniza.
+   Durante a série (exercícios por repetição e com carga) a tela mostra carga e repetições já preenchidas com a última vez/sugestão; ao tocar em "Série concluída" o que está na tela é registrado.
+   Marca = kg × (1 + repetições/30) (Epley, estimativa de 1 repetição máxima); sem carga (peso corporal), vale o nº de repetições. A 1ª marca de um exercício é só a base: recorde é superar a anterior. */
+const gyLdOk=x=>!!x&&x.t==='r'&&x.g!=='alo'&&x.g!=='car';
+const gyLdKg=x=>!!x&&x.e!=='c';
+const gyLdScore=(kg,r)=>kg>0?kg*(1+r/30):r;
+const gyLdFmt=kg=>(Math.round(kg*10)/10).toString().replace('.',',')+' kg';
+function gyLd(id,create){const y=gyD();if(!y.ld||typeof y.ld!=='object')y.ld={};const k=(GY_BY[id]||{id}).id;if(!y.ld[k]&&create)y.ld[k]={h:[],pr:null};return y.ld[k]||null}
+function gyLdLastDay(id){const o=gyLd(id);if(!o||!Array.isArray(o.h)||!o.h.length)return null;const d=gyDay(o.h[o.h.length-1][0]);return o.h.filter(e=>gyDay(e[0])===d)}
+/* sugestão: se na última vez todas as séries bateram a meta de repetições, tenta mais carga (+2,5 kg; +5 kg acima de 50) */
+function gyLdSug(id,target){const L=gyLdLastDay(id);if(!L)return null;const kg=Math.max(...L.map(e=>e[1])),ok=L.every(e=>e[2]>=target);return{kg,up:(ok&&kg>0)?kg+(kg>=50?5:2.5):kg,reps:L[L.length-1][2],date:L[L.length-1][0]}}
+function gyLdAdd(id,kg,r){const o=gyLd(id,true),now=Date.now(),first=!o.pr;o.h.push([now,kg,r]);if(o.h.length>30)o.h.splice(0,o.h.length-30);
+  const pr=first||gyLdScore(kg,r)>gyLdScore(o.pr[0],o.pr[1])+1e-9;if(pr)o.pr=[kg,r,now];return{pr:pr&&!first}}
+function gyLdInit(g){const{it,x}=gyCur();if(g.ph!=='work'||!gyLdOk(x)){g.ld=null;return}
+  const tgt=+it[2]||10,sug=gyLdSug(x.id,tgt),t=(g.ldv||(g.ldv={}))[x.id],last=t&&t[t.length-1],hasKg=gyLdKg(x);
+  g.ld={id:x.id,s:g.s,hasKg,kg:hasKg?(last?last[0]:(sug?sug.up:0)):0,r:tgt,sug}}
+function gyLdAdj(k,d){const g=S.gy,L=g&&g.ld;if(!L)return;if(k==='kg')L.kg=Math.max(0,Math.round((L.kg+d)*10)/10);else L.r=Math.max(1,Math.min(99,L.r+d));
+  const a=$('#ld-kg'),b=$('#ld-r');if(a)a.textContent=gyLdFmt(L.kg);if(b)b.textContent=L.r+' rep.'}
+function gyLdPrompt(){const g=S.gy,L=g&&g.ld;if(!L)return;const v=prompt('Carga em kg (pode usar vírgula):',String(L.kg).replace('.',','));if(v===null)return;const n=parseFloat(String(v).replace(',','.'));if(isFinite(n)&&n>=0&&n<=1000){L.kg=Math.round(n*10)/10;gyLdAdj('kg',0)}}
+/* chamado ao concluir a série: registra carga e repetições; sem carga informada em exercício com peso, não registra */
+function gyLdCommit(g){const L=g.ld;if(!L)return;const x=GY_BY[L.id];g.ld=null;if(!x||(L.hasKg&&!(L.kg>0)))return;
+  const kg=L.hasKg?L.kg:0,r=gyLdAdd(L.id,kg,L.r);(g.ldv[L.id]=g.ldv[L.id]||[]).push([kg,L.r]);g.vol=(g.vol||0)+kg*L.r;
+  if(r.pr){g.pr=(g.pr||0)+1;{const p=profile(),f=gyPetOf(p)?petFx(p).rec:0;if(f){g.bc=(g.bc||0)+f;g.bx=(g.bx||0)+f}}toast('Novo recorde! '+x.n+' · '+(kg>0?gyLdFmt(kg)+' × '+L.r:L.r+' repetições'));sfx('win')}}
+function gyLdRow(g){const L=g.ld;if(!L||g.ph!=='work'||g.paused)return '';const sg=L.sug,o=gyLd(L.id),pr=o&&o.pr,
+  sb=(f,s)=>`<button onclick="${f}" class="w-9 h-9 shrink-0 rounded-lg border border-line text-lg leading-none font-bold text-zinc-200 active:bg-line" aria-label="${s==='+'?'Mais':'Menos'}">${s}</button>`,
+  kgp=L.hasKg?`${sb("gyLdAdj('kg',-2.5)",'−')}<button onclick="gyLdPrompt()" id="ld-kg" class="flex-1 min-w-0 text-center font-display text-xl font-bold tabular-nums">${gyLdFmt(L.kg)}</button>${sb("gyLdAdj('kg',2.5)",'+')}<div class="w-px h-6 bg-line mx-1 shrink-0"></div>`:'',
+  hint=[sg?`Última vez: ${sg.kg>0?gyLdFmt(sg.kg)+' × ':''}${sg.reps}`:'',sg&&sg.up>sg.kg?'meta de hoje: '+gyLdFmt(sg.up):'',pr?'recorde: '+(pr[0]>0?gyLdFmt(pr[0])+' × ':'')+pr[1]:''].filter(Boolean).join(' · ');
+  return `<div class="rounded-xl bg-ink border border-line px-2 py-1.5"><div class="flex items-center gap-1.5">${kgp}${sb("gyLdAdj('r',-1)",'−')}<div id="ld-r" class="flex-1 min-w-0 text-center font-display text-xl font-bold tabular-nums">${L.r} rep.</div>${sb("gyLdAdj('r',1)",'+')}</div>${hint?`<div class="gy-ld-hint text-[10px] text-zinc-500 text-center truncate mt-1">${esc(hint)}</div>`:''}</div>`}
+/* detalhe do exercício: recorde, última vez e evolução da marca */
+function gyLdBox(x){if(!gyLdOk(x))return '';const o=gyLd(x.id);
+  if(!o||!o.h.length)return `<div class="rounded-xl bg-ink border border-line p-3 text-xs text-zinc-400">Seu desempenho: ainda sem registros. No treino, ajuste a carga e as repetições antes de tocar em "Série concluída".</div>`;
+  const h=o.h.slice(-12),sc=h.map(e=>gyLdScore(e[1],e[2])),mn=Math.min(...sc),mxv=Math.max(...sc),W=240,H=44,pt=sc.map((v,i)=>[h.length>1?i*(W/(h.length-1)):W/2,H-4-(mxv>mn?(v-mn)/(mxv-mn):.5)*(H-8)]),
+   dt=t=>new Date(t).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}),pr=o.pr,lastE=o.h[o.h.length-1],fm=e=>(e[1]>0?gyLdFmt(e[1])+' × ':'')+e[2]+(e[1]>0?'':' rep.');
+  return `<div class="rounded-xl bg-ink border border-line p-3 space-y-2"><div class="text-[11px] uppercase tracking-wider text-neon">Seu desempenho</div>
+   <div class="grid grid-cols-2 gap-2 text-center"><div><div class="text-[10px] text-zinc-500 uppercase">Recorde</div><div class="font-display text-xl font-bold">${pr?fm([0,pr[0],pr[1]]):'-'}</div><div class="text-[10px] text-zinc-500">${pr?dt(pr[2]):''}</div></div><div><div class="text-[10px] text-zinc-500 uppercase">Última vez</div><div class="font-display text-xl font-bold">${fm(lastE)}</div><div class="text-[10px] text-zinc-500">${dt(lastE[0])}</div></div></div>
+   ${h.length>1?`<svg viewBox="0 0 ${W} ${H}" class="w-full h-11" preserveAspectRatio="none" role="img" aria-label="Evolução da marca"><polyline fill="none" stroke="#22d3ee" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${pt.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}"/>${pt.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.5" fill="#22d3ee"/>`).join('')}</svg><div class="text-[10px] text-zinc-500 text-center">Evolução das últimas ${h.length} séries registradas</div>`:''}</div>`}
+/* meus recordes: todos os exercícios com registro */
+function gyPrUI(){const y=gyD(),A=ACH(profile()).s,L=Object.entries(y.ld||{}).filter(([id,o])=>GY_BY[id]&&o&&o.h&&o.h.length).sort((a,b)=>b[1].h[b[1].h.length-1][0]-a[1].h[a[1].h.length-1][0]);
+  const dt=t=>new Date(t).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}),fm=e=>(e[0]>0?gyLdFmt(e[0])+' × ':'')+e[1]+(e[0]>0?'':' rep.');
+  openModal(`<div class="space-y-3"><h2 class="font-display text-3xl font-bold">Meus recordes</h2>
+   <div class="grid grid-cols-2 gap-2 text-center"><div class="rounded-xl bg-ink border border-line p-3"><div class="text-[10px] text-zinc-500 uppercase">Carga total levantada</div><div class="font-display text-2xl font-bold">${Math.round(+A.gvol||0).toLocaleString('pt-BR')} kg</div></div><div class="rounded-xl bg-ink border border-line p-3"><div class="text-[10px] text-zinc-500 uppercase">Recordes batidos</div><div class="font-display text-2xl font-bold">${(+A.gpr||0).toLocaleString('pt-BR')}</div></div></div>
+   ${L.length?`<div class="space-y-1.5 max-h-[50vh] overflow-y-auto">${L.map(([id,o])=>`<button onclick="gyExModal('${id}')" class="w-full text-left rounded-xl bg-ink border border-line p-2.5 flex items-center gap-2"><div class="min-w-0 flex-1"><div class="text-sm font-semibold truncate">${esc(GY_BY[id].n)}</div><div class="text-[11px] text-zinc-500">Último treino em ${dt(o.h[o.h.length-1][0])}</div></div><div class="text-right shrink-0"><div class="text-[10px] text-zinc-500 uppercase">Recorde</div><div class="font-display text-lg font-bold">${o.pr?fm(o.pr):'-'}</div></div></button>`).join('')}</div>`:'<p class="text-sm text-zinc-400">Ainda não há registros. Durante o treino, ajuste a carga e as repetições e toque em "Série concluída": o app guarda e mostra sua evolução aqui.</p>'}
+   <button onclick="closeModal()" class="w-full py-2.5 rounded-lg border border-line">Fechar</button></div>`,'max-w-md')}
+
+/* ---------- mapa muscular da semana ----------
+   Séries da semana (segunda a domingo) por grupo muscular: músculo principal conta 1 por série, secundário (texto s do catálogo) conta 0,5.
+   De onde vêm as séries: log da sessão (campo x = {exercício: séries feitas}, gravado no fim do treino); sessões antigas, sem esse campo, usam os exercícios do treino. */
+const GY_MG=[['pei','Peito',10],['cos','Costas',10],['omb','Ombros',10],['bic','Bíceps',6],['tri','Tríceps',6],['ant','Antebraço',4],['per','Pernas',10],['glu','Glúteos',10],['pan','Panturrilha',6],['abd','Abdômen',6]];
+const GY_SEC2G={'peito':'pei','ombros':'omb','tríceps':'tri','bíceps':'bic','antebraço':'ant','dorsais':'cos','costas':'cos','romboides':'cos','trapézio':'omb','lombar':'cos','manguito rotador':'omb','quadríceps':'per','posteriores da coxa':'per','glúteos':'glu','adutores':'per','abdutores':'glu','flexores do quadril':'per','panturrilhas':'pan','tibial':'pan','abdômen':'abd','oblíquos':'abd','core':'abd','serrátil':'abd'};
+function gySetsOf(e){if(e.x&&typeof e.x==='object')return Object.entries(e.x);
+  const w=gyWo(e.w);if(!w||!w.it)return[];let rest=e.ok?1e9:(+e.s||0);const out=[];for(const it of w.it){if(rest<=0)break;const n=Math.min(+it[1]||0,rest);if(n>0)out.push([it[0],n]);rest-=n}return out}
+function gyMapWeek(p){const y=gyD(p),ws=gyWeek().getTime(),acc=Object.fromEntries(GY_MG.map(g=>[g[0],0]));
+  y.log.filter(e=>e.d>=ws).forEach(e=>gySetsOf(e).forEach(([id,n])=>{const x=GY_BY[id];if(!x||x.g==='alo'||x.g==='car'||!(x.g in acc))return;acc[x.g]+=n;
+    (x.s||'').split(',').map(t=>t.trim()).forEach(t=>{const g=GY_SEC2G[t];if(g)acc[g]+=n*.5})}));return acc}
+function gyMapCard(){const p=profile(),acc=gyMapWeek(p),fm=v=>(Math.round(v*10)/10).toString().replace('.',','),
+  rows=GY_MG.map(([g,n,t])=>{const v=acc[g],pct=Math.min(100,v/t*100),col=v===0?'#3f3f46':v<t*.5?'#f59e0b':v<t?'#a3e635':v<=t*2?'#34d399':'#22d3ee';
+    return `<div class="flex items-center gap-2"><div class="w-[84px] text-xs text-zinc-300 shrink-0 truncate">${n}</div><div class="flex-1 h-2.5 rounded-full bg-line overflow-hidden"><div style="height:100%;width:${pct}%;background:${col};transition:width .3s"></div></div><div class="w-[58px] text-right text-[11px] tabular-nums text-zinc-400 shrink-0">${fm(v)} / ${t}</div></div>`}).join(''),
+  gaps=GY_MG.filter(([g,n,t])=>g!=='ant'&&acc[g]<t*.5).sort((a,b)=>acc[a[0]]/a[2]-acc[b[0]]/b[2]).slice(0,3),tot=Object.values(acc).reduce((a,b)=>a+b,0);
+  return `<section class="rounded-2xl bg-panel border border-line p-4"><div class="flex items-center gap-2 mb-1"><i data-lucide="activity" class="w-5 h-5 text-neon"></i><h3 class="font-display text-2xl font-bold flex-1">Mapa muscular da semana</h3><span class="text-[11px] text-zinc-500 tabular-nums">${fm(tot)} séries</span></div>
+   <p class="text-xs text-zinc-400 mb-3">Séries de cada grupo de segunda a domingo (o músculo secundário conta metade). A meta é 10 séries nos grupos grandes e de 4 a 6 nos menores.</p>
+   <div class="space-y-1.5">${rows}</div>
+   ${gaps.length?`<div class="mt-3 text-xs text-zinc-300">Faltando: <b>${gaps.map(g=>g[1]).join(', ')}</b></div><button onclick="gyGapWo()" class="w-full mt-2 py-2.5 rounded-xl border border-neon text-neon text-sm font-semibold flex items-center justify-center gap-1.5"><i data-lucide="wand-sparkles" class="w-4 h-4"></i>Montar treino para o que falta</button>`:`<div class="mt-3 text-xs text-emerald-300">Todos os grupos principais estão na meta esta semana.</div>`}</section>`}
+/* treino sob medida para os grupos que ficaram para trás: 2 exercícios por grupo (3×10), com o equipamento, o nível e os cuidados do Personal virtual */
+function gyGapWo(){const p=profile(),y=gyD(p),acc=gyMapWeek(p),a=y.aw||{},E=new Set(Array.isArray(a.eq)&&a.eq.length?a.eq:GY_OWNK),L=+a.lvl||2,lim=Array.isArray(a.lim)?a.lim:[],
+  gaps=GY_MG.filter(([g,n,t])=>g!=='ant'&&acc[g]<t*.5).sort((p1,q1)=>acc[p1[0]]/p1[2]-acc[q1[0]]/q1[2]).slice(0,3);
+  if(!gaps.length){toast('Todos os grupos estão na meta esta semana');return}
+  const used=new Set(),it=[],nsec=x=>(x.s||'').split(',').filter(Boolean).length;
+  gaps.forEach(([g])=>{const pool=GY_EX.filter(x=>x.g===g&&x.k==='s'&&x.t==='r'&&gyAllow(x,E)&&awLimOk(x,lim)&&awLvOk(x,L)).sort((p1,q1)=>nsec(q1)-nsec(p1)||p1.f-q1.f);let n=0;
+    for(const x of pool){const f=awFam(x.id);if(used.has(f))continue;used.add(f);it.push([x.id,3,10]);if(++n>=2)break}});
+  if(it.length<2){toast('Poucas opções com o seu equipamento. Ajuste no Personal virtual.');return}
+  const w={id:'gap'+Date.now().toString(36),n:'Foco: '+gaps.map(g=>g[1]).join(', '),c:'meus',l:Math.min(3,Math.max(1,L)),r:60,d:'Treino montado para os grupos que ficaram para trás nesta semana: 2 exercícios por grupo, 3 séries de 10.',it};y.cus.unshift(w);gySave();render();gyWoModal(w.id)}
+
+/* ---------- trocar exercício durante o treino ---------- */
+function gyAlts(cur,excl){const y=gyD(),a=y.aw||{},E=new Set(Array.isArray(a.eq)&&a.eq.length?a.eq:GY_OWNK),L=+a.lvl||2,lim=Array.isArray(a.lim)?a.lim:[],reg=awReg(cur),fam=awFam(cur.id),g=awGrp(cur);
+  return GY_EX.filter(x=>awGrp(x)===g&&x.id!==cur.id&&!excl.has(x.id)&&x.t===cur.t&&awReg(x)===reg&&gyAllow(x,E)&&awLimOk(x,lim)&&awLvOk(x,L))
+    .sort((p,q)=>(awFam(q.id)===fam)-(awFam(p.id)===fam)||(q.v===cur.v)-(p.v===cur.v)||Math.abs(p.f-cur.f)-Math.abs(q.f-cur.f)||p.n.localeCompare(q.n,'pt'))}
+function gySwClose(){const g=S.gy,e=$('#gy-swp');if(e)e.remove();if(g&&g.swp&&g.paused){g.swp=0;gyPause()}}
+/* troca o exercício atual (preparo ou 1ª série) ou o próximo (descanso entre exercícios); o treino salvo não muda, só esta sessão */
+function gySwapUI(){const g=S.gy;if(!g)return;if($('#gy-swp')){gySwClose();return}
+  const{it,x}=gyCur(),nx=g.w.it[g.i+1];let ti=null;
+  if(g.ph==='prep'||(g.ph==='work'&&x.t==='r'&&g.s===1))ti=g.i;else if(g.ph==='rest'&&g.s>=it[1]&&nx)ti=g.i+1;
+  if(ti===null){toast('Troque no início do exercício (preparo ou 1ª série) ou no descanso antes do próximo');return}
+  const cur=GY_BY[g.w.it[ti][0]],excl=new Set(g.w.it.map(a=>(GY_BY[a[0]]||{}).id)),C=gyAlts(cur,excl).slice(0,6);g.swi=ti;if(!g.paused){gyPause();g.swp=1}
+  const el=document.createElement('div');el.id='gy-swp';el.className='absolute inset-0 z-10 bg-black/55 flex items-center justify-center p-5';el.setAttribute('onclick','if(event.target===this)gySwClose()');
+  el.innerHTML=`<div class="w-full max-w-sm rounded-2xl bg-panel border border-line p-4 max-h-full overflow-y-auto"><div class="flex items-center gap-2 mb-1"><div class="font-display text-xl font-bold flex-1">Trocar exercício</div><button onclick="gySwClose()" aria-label="Fechar" class="shrink-0 w-8 h-8 rounded-full border border-line grid place-items-center text-zinc-400"><i data-lucide="x" class="w-4 h-4"></i></button></div>
+   <p class="text-xs text-zinc-400 mb-3">Trocar <b>${esc(cur.n)}</b> por outro de ${GY_G[cur.g].toLowerCase()} que dá para fazer com o seu equipamento. Séries e repetições continuam as mesmas.</p>
+   ${C.length?`<div class="space-y-1.5">${C.map(y=>`<button onclick="gySwap('${y.id}')" class="w-full flex items-center gap-2 text-left rounded-lg border border-line p-1.5"><div class="w-14 shrink-0">${gyStill(y.id)}</div><div class="flex-1 min-w-0"><div class="text-sm truncate">${esc(y.n)}</div><div class="text-[11px] text-zinc-500">${gyEq(y)} · ${GY_DF[y.f]}</div></div><span class="text-xs text-neon shrink-0">Usar</span></button>`).join('')}</div>`:'<p class="text-sm text-zinc-400">Nenhum outro exercício compatível. Ajuste os aparelhos e os cuidados no Personal virtual.</p>'}</div>`;
+  const gp=$('#gyp');if(gp)gp.appendChild(el);lucide.createIcons()}
+function gySwap(id){const g=S.gy;if(!g||g.swi==null)return;const nx=GY_BY[id];if(!nx)return;
+  if(!g._cl){g.w=Object.assign({},g.w,{it:g.w.it.map(a=>a.slice())});g._cl=1}
+  g.w.it[g.swi][0]=nx.id;g.sw=(g.sw||0)+1;g.swi=null;gySwClose();g.ld=null;gyLdInit(g);gyPre();g.vk='';gyPaint();toast('Trocado por '+nx.n);gyVozSay('Exercício trocado: '+nx.n)}
+
+/* ---------- instruções por voz (síntese de voz do aparelho, em português do Brasil) ---------- */
+const gyVozOn=()=>{try{return localStorage.getItem('gyVoz')!=='0'}catch(e){return true}};
+let _vozV;
+function gyVozVoice(){const vs=(window.speechSynthesis&&speechSynthesis.getVoices())||[];if(_vozV&&vs.includes(_vozV))return _vozV;
+  const br=vs.filter(v=>/^pt[-_]BR/i.test(v.lang)),pref=/luciana|francisca|google|maria|camila|thalita/i;
+  _vozV=br.find(v=>pref.test(v.name))||br[0]||vs.find(v=>/^pt/i.test(v.lang))||null;return _vozV}
+if(window.speechSynthesis)try{speechSynthesis.onvoiceschanged=()=>{_vozV=null}}catch(e){}
+function gyVozStop(){try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}}
+function gyVozSay(t){if(!t||!gyVozOn()||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.rate=1;u.pitch=1;u.volume=1;const v=gyVozVoice();if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+const gyTip1=x=>{const t=(typeof gyTip==='function'?gyTip(x):'')||'',f=t.split(/(?<=[.!?])\s/)[0]||'';return f.length>150?f.slice(0,147)+'…':f};
+/* o que falar em cada momento: 'start' = abertura; 'prep'/'work'/'rest' = fases (gyGo) */
+function gyVoz(ph){if(!gyVozOn())return;const g=S.gy;if(!g)return;const{it,x}=gyCur(),nx=g.w.it[g.i+1],t=x.t==='t';let s='';
+  if(ph==='start')s=`Treino ${g.w.n}. Primeiro: ${x.n}.`;
+  else if(ph==='prep')s=(g.s===1?x.n+'. ':'')+'Prepare-se.';
+  else if(ph==='work')s=(g.s===1&&!(g.i===0)?x.n+'. ':'')+(it[1]>1?`Série ${g.s} de ${it[1]}. `:'')+(t?`${it[2]} segundos.`:`${it[2]} repetições.`)+(g.ld&&g.ld.hasKg&&g.ld.kg>0?` Carga: ${gyLdFmt(g.ld.kg).replace(' kg',' quilos')}.`:'');
+  else if(ph==='rest'){const r=it[3]!=null?it[3]:g.w.r;
+    if(g.s<it[1])s=`Descanse. Próxima: série ${g.s+1} de ${it[1]}.`;
+    else if(nx){const n2=GY_BY[nx[0]];s=`Descanse. Próximo exercício: ${n2.n}.`+(r>=25?' '+gyTip1(n2):'')}
+    else s='Descanse.'}
+  gyVozSay(s)}
+function gyVozTog(){let on=!gyVozOn();try{localStorage.setItem('gyVoz',on?'1':'0')}catch(e){}if(!on)gyVozStop();gyVozIcon();if(on)gyVozSay('Voz ativada.');else toast('Voz desativada')}
+function gyVozIcon(){const b=$('#gy-vz');if(!b)return;const on=gyVozOn();b.innerHTML=`<i data-lucide="${on?'volume-2':'volume-x'}" class="w-5 h-5"></i>`;b.style.color=on?'':'#71717a';b.setAttribute('aria-pressed',on);if(window.lucide)lucide.createIcons()}
+function gyVozFim(ok){if(!gyVozOn())return;setTimeout(()=>gyVozSay(ok?'Treino concluído. Parabéns!':'Treino encerrado.'),900)}
+
+/* ---------- uso offline: baixa as ilustrações e os textos para o cache do app (andou-ex), que o sw.js serve sem internet ---------- */
+const GY_EXC='andou-ex';let gyOffCancel=false,gyOffBusy=false;
+async function gyOffUrls(all){await GY_LOCALP;const base=GY_LOCAL?GY_LOC:GY_CDN;let ids;
+  if(all)ids=GY_EX.map(x=>x.id);else{const set=new Set();GY_PRE.forEach(w=>w.it.forEach(a=>set.add(a[0])));try{(gyD(profile()).cus||[]).forEach(w=>w.it.forEach(a=>set.add(a[0])))}catch(e){}ids=[...set].filter(i=>GY_BY[i]).map(i=>GY_BY[i].id)}
+  const u=[];ids.forEach(id=>gyFr(id).forEach(k=>u.push(gyImg(id,k,base))));
+  const mb=GY_LOCAL?GY_LOC+'m/':GY_RB+'images/muscles/';Object.keys(GY_MU).forEach(k=>u.push(mb+k.replace(/_/g,'-')+'.webp'));
+  u.push('exercicios-pt.json');return[...new Set(u)]}
+async function gyOffCount(){try{const c=await caches.open(GY_EXC);return(await c.keys()).length}catch(e){return 0}}
+async function gyOffUI(){
+  if(!('caches' in window)){openModal('<div class="space-y-3"><h2 class="font-display text-3xl font-bold">Uso offline</h2><p class="text-sm text-zinc-300">Este navegador não permite guardar arquivos para uso offline. Instale o app na tela inicial e tente de novo.</p><button onclick="closeModal()" class="w-full py-2.5 rounded-lg border border-line">Fechar</button></div>','max-w-md');return}
+  await GY_LOCALP;const [ua,up,have]=await Promise.all([gyOffUrls(true),gyOffUrls(false),gyOffCount()]),per=GY_LOCAL?6.4:16.5,mb=n=>Math.max(1,Math.round(n*per/1024));
+  openModal(`<div class="space-y-3"><h2 class="font-display text-3xl font-bold">Uso offline</h2>
+   <p class="text-sm text-zinc-300">Baixe as ilustrações e os textos dos exercícios para treinar na academia sem sinal. Os arquivos ficam guardados no aparelho.</p>
+   <p class="text-xs text-zinc-500">${GY_LOCAL?'Cópias leves da pasta ex/ do seu site.':'Pasta ex/ não encontrada: as imagens virão da internet (maiores). Para baixar menos, envie a pasta ex/ ao site.'}</p>
+   <div class="rounded-xl bg-ink border border-line p-3 text-sm"><span id="go-have">${have}</span> arquivos já guardados no aparelho.</div>
+   <div id="go-bar" class="hidden"><div class="h-2 rounded-full bg-line overflow-hidden"><div id="go-fill" style="height:100%;width:0%;background:#22d3ee;transition:width .2s"></div></div><div id="go-txt" class="text-xs text-zinc-400 mt-1"></div></div>
+   <div id="go-btns" class="space-y-2">
+    <button onclick="gyOffRun(true)" class="w-full py-3 rounded-xl bg-brand text-white font-semibold">Baixar todos os exercícios (~${mb(ua.length)} MB)</button>
+    <button onclick="gyOffRun(false)" class="w-full py-3 rounded-xl border border-line text-zinc-200 font-semibold">Só treinos prontos e os meus (~${mb(up.length)} MB)</button>
+    <button onclick="gyOffClear()" class="w-full py-2 rounded-xl text-sm text-zinc-400">Remover arquivos guardados</button></div>
+   <button onclick="gyOffCancel=true;closeModal()" class="w-full py-2.5 rounded-lg border border-line">Fechar</button></div>`,'max-w-md')}
+async function gyOffRun(all){if(gyOffBusy)return;gyOffBusy=true;gyOffCancel=false;
+  const urls=await gyOffUrls(all),bar=$('#go-bar'),fill=$('#go-fill'),txt=$('#go-txt'),btns=$('#go-btns');if(bar)bar.classList.remove('hidden');if(btns)btns.classList.add('hidden');
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+  const c=await caches.open(GY_EXC);let done=0,fail=0,i=0;const tot=urls.length;
+  const upd=()=>{const f=$('#go-fill'),t=$('#go-txt');if(f)f.style.width=Math.round(done/tot*100)+'%';if(t)t.textContent=`Baixando ${done} de ${tot}${fail?` · ${fail} não encontrados`:''}`};
+  const one=async()=>{while(i<tot&&!gyOffCancel){const u=urls[i++];try{const abs=new URL(u,location.href).href;if(!(await c.match(abs))){const r=await fetch(abs);if(r&&r.ok)await c.put(abs,r.clone());else fail++}}catch(e){fail++}done++;if(done%6===0||done===tot)upd()}};
+  upd();await Promise.all([one(),one(),one(),one(),one(),one()]);gyOffBusy=false;
+  const n=await gyOffCount(),h=$('#go-have');if(h)h.textContent=n;
+  const b2=$('#go-btns');if(b2)b2.classList.remove('hidden');
+  if(gyOffCancel){toast('Download interrompido');return}
+  try{localStorage.setItem('gyOff',String(Date.now()))}catch(e){}
+  try{const p=profile(),A=ACH(p);if(!A.s.goff){A.s.goff=1;achRun(p)}}catch(e){}
+  const t2=$('#go-txt');if(t2)t2.textContent=fail?`Pronto, mas ${fail} arquivo(s) não foram encontrados (normal para ícones sem imagem).`:'Pronto! Os exercícios já funcionam sem internet.';
+  toast('Exercícios guardados para uso offline')}
+async function gyOffClear(){if(!confirm('Remover os arquivos guardados para uso offline?'))return;try{await caches.delete(GY_EXC)}catch(e){}const h=$('#go-have');if(h)h.textContent='0';try{localStorage.removeItem('gyOff')}catch(e){}toast('Arquivos removidos')}
+
 /* ---------- mascote na academia ---------- */
 function gyPetOf(p){return p&&p.mascot&&MASCOTS[p.mascot]&&ownsItem(p,'mascot:'+p.mascot)?MASCOTS[p.mascot]:null}
 /* multiplicadores do momento (engrenagens/XP) e quais atributos estão ativos agora */
@@ -3964,12 +4155,14 @@ function gyStart(id){if(S.gy)return;const w=gyWo(id);if(!w)return;
   if(woBusy()){toast('Finalize o treino de pedal antes');return}
   if(S.mr&&S.mr.ph!=='lobby'){toast('Saia da sala da Maratona antes');return}
   closeModal(true);S.gy={w,i:0,s:1,ph:'prep',first:true,end:Date.now()+5000,rem:0,paused:false,t0:Date.now(),last:Date.now(),work:0,rest:0,kc:0,sets:0,vk:'',cn:0};
-  wakeOn();gyMount();clearInterval(gyT);gyT=setInterval(gyTick,250);gyPreWo(w);gyPre();gyPaint();sfx('count')}
+  wakeOn();gyMount();clearInterval(gyT);gyT=setInterval(gyTick,250);gyPreWo(w);gyPre();gyPaint();sfx('count');gyVoz('start')}
 function gyMount(){let el=$('#gyp');if(!el){el=document.createElement('div');el.id='gyp';document.body.appendChild(el)}
   el.className='fixed inset-0 z-[55] bg-ink flex flex-col';el.style.cssText='padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)';
   el.innerHTML=`<div class="shrink-0 px-3 py-2 border-b border-line flex items-center gap-2"><button onclick="gyQuit()" aria-label="Encerrar treino" class="p-2 rounded-lg border border-line text-zinc-300"><i data-lucide="x" class="w-5 h-5"></i></button>
    <div class="flex-1 min-w-0"><div id="gy-c" class="text-xs text-zinc-400 truncate text-center"></div>${gyTimeline()}</div>
-   <button id="gy-pb" onclick="gyPause()" aria-label="Pausar" class="p-2 rounded-lg border border-line text-zinc-300"></button></div><div id="gyb" class="flex-1 min-h-0 overflow-hidden relative"></div>`}
+   <button id="gy-sw" onclick="gySwapUI()" aria-label="Trocar exercício" class="p-2 rounded-lg border border-line text-zinc-300"><i data-lucide="repeat" class="w-5 h-5"></i></button>
+   <button id="gy-vz" onclick="gyVozTog()" aria-label="Voz" class="p-2 rounded-lg border border-line text-zinc-300"></button>
+   <button id="gy-pb" onclick="gyPause()" aria-label="Pausar" class="p-2 rounded-lg border border-line text-zinc-300"></button></div><div id="gyb" class="flex-1 min-h-0 overflow-hidden relative"></div>`;gyVozIcon()}
 /* Linha do tempo do treino: um círculo por exercício, ligados por linhas que vão enchendo de branco conforme as séries são feitas (atualizada em gyPaint) */
 function gyTimeline(){const n=S.gy.w.it.length,d=n>14?9:n>10?11:14;
   return `<div id="gy-tl" class="flex items-center mt-2 px-1" aria-hidden="true">${S.gy.w.it.map((it,k)=>`<div class="gy-dot" style="flex:none;width:${d}px;height:${d}px;border-radius:50%;border:2px solid #52525b;background:transparent;transition:background .45s ease,border-color .45s ease,transform .45s ease"></div>`+(k<n-1?`<div class="bg-line" style="flex:1 1 0;min-width:4px;height:3px;border-radius:2px;overflow:hidden"><div class="gy-fill" style="height:100%;width:0%;background:#fff;transition:width .6s ease"></div></div>`:'')).join('')}</div>`}
@@ -3989,17 +4182,17 @@ function gyPre(){const g=S.gy;if(!g)return;[0,1,2].forEach(d=>{const it=g.w.it[g
 function gyPreWo(w){if(!w||!w.it)return;w.it.forEach((it,i)=>{gyFr(it[0]).forEach(k=>{if(i<3||k===0)gyLoad(it[0],k,i<2)})})}
 function gyGo(ph){const g=S.gy,{it,x}=gyCur(),n=Date.now();g.ph=ph;g.cn=0;
   g.end=ph==='prep'?n+(g.first?5000:3000):ph==='rest'?n+(it[3]!=null?it[3]:g.w.r)*1000:(x.t==='t'?n+it[2]*1000:null);g.first=false;
-  if(ph==='work')sfx('work');else if(ph==='rest')sfx('rest');gyPre()}
+  if(ph==='work')sfx('work');else if(ph==='rest')sfx('rest');gyPre();gyLdInit(g);gyVoz(ph)}
 function gyNext(){const g=S.gy;if(!g||g.paused)return;const{it,x}=gyCur(),last=g.i>=g.w.it.length-1;
   if(g.ph==='prep'){gyGo('work')}
-  else if(g.ph==='work'){g.sets++;gyPerSet(g);if(g.s>=it[1]&&last){gyDone(true);return}gyGo('rest')}
+  else if(g.ph==='work'){gyLdCommit(g);{const c=gyCur().x.id;(g.dn||(g.dn={}))[c]=(g.dn[c]||0)+1}g.sets++;gyPerSet(g);if(g.s>=it[1]&&last){gyDone(true);return}gyGo('rest')}
   else if(g.s<it[1]){g.s++;gyGo(x.t==='t'?'prep':'work')}
   else{g.i++;g.s=1;gyGo(gyCur().x.t==='t'?'prep':'work')}
   gyPaint()}
 function gyJump(d){const g=S.gy;if(!g||g.paused)return;const n=g.i+d;if(n<0)return;if(n>=g.w.it.length){gyDone(true);return}g.i=n;g.s=1;gyGo(gyCur().x.t==='t'?'prep':'work');gyPaint()}
 function gyPause(){const g=S.gy;if(!g)return;g.paused=!g.paused;
   if(g.paused){g._e=!!g.end;g.rem=g.end?Math.max(0,g.end-Date.now()):0;g.end=null}else{if(g._e)g.end=Date.now()+g.rem;g._e=false;g.last=Date.now()}
-  sfx('pause');gyPaint()}
+  sfx('pause');if(g.paused)gyVozStop();gyPaint()}
 function gyAdd15(){const g=S.gy;if(g&&g.end&&!g.paused)g.end+=15000}
 function gyTick(){const g=S.gy;if(!g)return;const now=Date.now(),dt=Math.min(1000,now-g.last),W=gyW();g.last=now;
   if(!g.paused){{const M=gyMul(g);g.wc=(g.wc||0)+dt*M.cm;g.wx=(g.wx||0)+dt*M.xm}if(g.ph==='work'){g.work+=dt;g.kc+=gyCur().x.m*W*dt/3.6e6}else{g.rest+=dt;g.kc+=GY_REST*W*dt/3.6e6}
@@ -4018,27 +4211,27 @@ function gyBody(){const g=S.gy,{it,x}=gyCur(),nx=g.w.it[g.i+1],rest=g.ph==='rest
   else if(g.ph==='prep')main=`<div class="text-center"><div class="text-ember text-sm font-semibold uppercase tracking-wider">Prepare-se</div><div id="gy-t" class="font-display gy-big font-extrabold text-white tabular-nums leading-none">3</div></div>`;
   else if(rest)main=`<div class="text-center"><div class="text-neon text-sm font-semibold uppercase tracking-wider">Descanso</div><div id="gy-t" class="font-display gy-big font-extrabold text-white tabular-nums leading-none">${it[3]!=null?it[3]:g.w.r}</div><div class="text-xs text-zinc-400 mt-1">A seguir: ${esc(ne.n)}${g.s<it[1]?' · série '+(g.s+1)+'/'+it[1]:''}</div></div><div class="flex gap-2">${btn('gyAdd15()','+15 s','plus')}${btn('gyNext()','Pular','skip-forward','bg-brand text-white')}</div>`;
   else if(timed)main=`<div class="text-center"><div class="text-emerald-300 text-sm font-semibold uppercase tracking-wider">Série ${g.s}/${it[1]}</div><div id="gy-t" class="font-display gy-big font-extrabold text-white tabular-nums leading-none">${it[2]}</div><div class="text-xs text-zinc-400 mt-1">segundos</div></div><div class="flex gap-2">${btn('gyNext()','Concluir série','check','bg-brand text-white')}</div>`;
-  else main=`<div class="text-center"><div class="text-emerald-300 text-sm font-semibold uppercase tracking-wider">Série ${g.s}/${it[1]}</div><div class="font-display gy-big font-extrabold text-white tabular-nums leading-none">${it[2]}</div><div class="text-sm text-zinc-400 mt-1">repetições</div></div><div class="flex gap-2">${btn('gyNext()','Série concluída','check','bg-brand text-white')}</div>`;
-  return `<div class="gyw"><div class="gyscr"><div class="gy-top flex items-center gap-2"><div class="min-w-0 flex-1"><h2 class="font-display text-2xl sm:text-3xl font-bold leading-tight" style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden">${esc(ne.n)}</h2><div class="flex gap-1.5 flex-wrap mt-1"><span class="px-2 py-0.5 rounded-full border border-line text-xs">${GY_G[ne.g]}</span><span class="px-2 py-0.5 rounded-full border border-line text-xs">${gyEq(ne)}</span></div></div>${gyWho(p)}</div>
+  else main=`<div class="text-center"><div class="text-emerald-300 text-sm font-semibold uppercase tracking-wider">Série ${g.s}/${it[1]}</div><div class="font-display gy-big font-extrabold text-white tabular-nums leading-none">${it[2]}</div><div class="text-sm text-zinc-400 mt-1">repetições</div></div>${gyLdRow(g)}<div class="flex gap-2">${btn('gyNext()','Série concluída','check','bg-brand text-white')}</div>`;
+  return `<div class="gyw"><div class="gyscr${g.ld&&g.ph==='work'&&!g.paused?' hasld':''}"><div class="gy-top flex items-center gap-2"><div class="min-w-0 flex-1"><h2 class="font-display text-2xl sm:text-3xl font-bold leading-tight" style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden">${esc(ne.n)}</h2><div class="flex gap-1.5 flex-wrap mt-1"><span class="px-2 py-0.5 rounded-full border border-line text-xs">${GY_G[ne.g]}</span><span class="px-2 py-0.5 rounded-full border border-line text-xs">${gyEq(ne)}</span></div></div>${gyWho(p)}</div>
    <div class="gy-art">${gyAnim(ne.id)}</div>
    <div class="gy-low">${main}<p class="gy-tip text-sm text-zinc-300">${esc(gyTip(ne))}</p>
    <div class="flex gap-2">${g.i>0?btn('gyJump(-1)','Anterior','chevron-left'):''}${btn('gyJump(1)',g.i<g.w.it.length-1?'Pular exercício':'Finalizar','chevron-right')}</div></div></div></div>`}
 function gyQuit(){const g=S.gy;if(!g)return;const ok=g.sets>0&&(g.work+g.rest)/1000>=30;
   if(!confirm(ok?'Encerrar o treino agora? O que você já fez será salvo.':'Sair do treino? Nada será salvo.'))return;
-  if(ok)gyDone(false);else{clearInterval(gyT);S.gy=null;wakeOff();const el=$('#gyp');if(el)el.remove()}}
-function gyDone(ok){const g=S.gy;if(!g)return;clearInterval(gyT);S.gy=null;wakeOff();const el=$('#gyp');if(el)el.remove();
+  if(ok)gyDone(false);else{clearInterval(gyT);S.gy=null;wakeOff();gyVozStop();const el=$('#gyp');if(el)el.remove()}}
+function gyDone(ok){const g=S.gy;if(!g)return;clearInterval(gyT);S.gy=null;wakeOff();gyVozStop();const el=$('#gyp');if(el)el.remove();
   const p=profile(),secs=Math.round((g.work+g.rest)/1000),kcal=Math.round(g.kc);
   if(secs<30||g.sets<1){toast('Treino muito curto para ser salvo');render();return}
   const{coins,xp}=gyNow(g,ok,secs),
    gm=G(p),xp0=gm.xp,lv0=lvInfo(gm.xp).l;gm.coins+=coins;gm.xp+=xp;const lv1=lvInfo(gm.xp).l,
    eq=(p.mascot&&MASCOTS[p.mascot]&&ownsItem(p,'mascot:'+p.mascot))?p.mascot:'';let pet=null;
   if(eq){const px=Math.round(xp*(1+(petFx(p).pxp||0)/100)),M=PD(p),o=M[eq]||(M[eq]={xp:0}),x0=+o.xp||0,l0=petInfo(x0).l;o.xp=x0+px;pet={id:eq,xp:px,l0,l1:petInfo(o.xp).l,x0,x1:o.xp}}
-  ACH(p);const y=gyD(p);y.log.unshift({id:uid(),d:Date.now(),w:g.w.id,n:g.w.n,t:secs,k:kcal,s:g.sets,ok:ok?1:0});if(y.log.length>120)y.log.length=120;
+  ACH(p);const y=gyD(p);y.log.unshift({id:uid(),d:Date.now(),w:g.w.id,n:g.w.n,t:secs,k:kcal,s:g.sets,ok:ok?1:0,x:g.dn&&Object.keys(g.dn).length?g.dn:undefined});if(y.log.length>120)y.log.length=120;y.log.forEach(e=>{if(e.x&&e.d<Date.now()-21*864e5)delete e.x});
   const badges=achGym(p,g,ok,secs,kcal,!!eq,!!g.w.pg&&ok);gySave();const res={mascot:eq,xp0,xp1:gm.xp,xp,coins,lv0,lv1,pet,badges,mb:{c:coins-gyRew(secs,ok).coins,x:xp-gyRew(secs,ok).xp}};
-  render();sfx(ok?'win':'end');setTimeout(()=>gyResult(res,{ok,secs,kcal,sets:g.sets,n:g.w.n,ex:g.w.it.length,pg:!!g.w.pg&&ok}),300)}
+  render();sfx(ok?'win':'end');gyVozFim(ok);setTimeout(()=>gyResult(res,{ok,secs,kcal,sets:g.sets,n:g.w.n,ex:g.w.it.length,pg:!!g.w.pg&&ok,vol:Math.round(g.vol||0),pr:g.pr||0}),300)}
 function gyResult(r,s){haptic('level');
   openModal(`<div class="text-center py-2">${sumHead()}<div class="text-[11px] uppercase tracking-wider text-zinc-400">${esc(s.n)}</div><h2 class="font-display text-4xl font-bold ${s.ok?'text-emerald-300':'text-white'}">${s.ok?'Treino concluído!':'Treino salvo'}</h2>
-   <div class="grid grid-cols-2 gap-2 my-4 text-center">${[['Tempo',fmt(s.secs)],['Calorias',s.kcal.toLocaleString('pt-BR')+' kcal'],['Séries',s.sets],['Engrenagens','+'+r.coins.toLocaleString('pt-BR')]].map(x=>`<div class="rounded-lg bg-ink border border-line p-2"><div class="text-[11px] text-zinc-400">${x[0]}</div><div class="font-display text-xl font-bold text-neon">${x[1]}</div></div>`).join('')}</div>
+   <div class="grid grid-cols-2 gap-2 my-4 text-center">${[['Tempo',fmt(s.secs)],['Calorias',s.kcal.toLocaleString('pt-BR')+' kcal'],['Séries',s.sets],['Engrenagens','+'+r.coins.toLocaleString('pt-BR')],...(s.vol>0?[['Carga total',s.vol.toLocaleString('pt-BR')+' kg']]:[]),...(s.pr>0?[['Recordes batidos',s.pr]]:[])].map(x=>`<div class="rounded-lg bg-ink border border-line p-2"><div class="text-[11px] text-zinc-400">${x[0]}</div><div class="font-display text-xl font-bold text-neon">${x[1]}</div></div>`).join('')}</div>
    ${xpLines(r)}${r.mb&&(r.mb.c>0||r.mb.x>0)&&r.mascot&&MASCOTS[r.mascot]?`<div class="text-xs text-zinc-300 mb-3">${MASCOTS[r.mascot].icon} Bônus do mascote: +${r.mb.c.toLocaleString('pt-BR')} engrenagens · +${r.mb.x.toLocaleString('pt-BR')} XP</div>`:''}${xpBars(r)}${extrasHtml(r)}${s.pg?awFbHtml():''}<button onclick="closeModal()" class="w-full py-3 rounded-xl bg-brand text-white font-semibold">Continuar</button></div>`,'max-w-sm')}
 /* Rolagem do fundo travada enquanto houver janela em primeiro plano (pop-ups em #modal, treino guiado da academia #gyp, contagem 3-2-1).
    Só a própria janela pode rolar; os ouvintes de wheel/touchmove existem apenas enquanto a trava está ativa. */
