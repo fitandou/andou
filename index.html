@@ -204,6 +204,7 @@ main{touch-action:pan-y pinch-zoom}
 @media (max-height:520px){.gy-tip{display:none}}
 @media (orientation:landscape) and (max-height:520px){.gyscr{max-width:none;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(0,1fr);gap:.5rem 1rem}.gyscr .gy-art{grid-row:1/3;grid-column:1}.gyscr .gy-top{grid-column:2;grid-row:1}.gyscr .gy-low{grid-column:2;grid-row:2;min-height:0;justify-content:center;overflow:hidden}}
 .gyan.ok .gyic{display:none}
+.gyan.ko{animation:none!important;background:#daf1fd!important}
 .gyan.fx-off img{animation-play-state:paused!important}
 /* ciclo de 2 passos (início → fim → início): fade de 1,0 s (45,5% de --gy-d=2,2 s) e pausa de 0,1 s em cada pose; o quadro que sai e o que entra usam a mesma curva, então a soma das opacidades fica em 1 */
 @keyframes gy1{0%,2.27%{opacity:1}47.72%,52.28%{opacity:0}97.73%,100%{opacity:1}}
@@ -2396,7 +2397,6 @@ const BADGES=[
   B("Academia · Extras","gygw10","Mapa Completo","Treine os 10 grupos do mapa muscular na mesma semana.","activity","ouro","gBestGrp",10,"grupos"),
   B("Academia · Extras","gysw5","Adaptável","Troque exercícios durante o treino 5 vezes.","repeat","bronze","gSwap",5,"trocas"),
   B("Academia · Extras","gysw25","Mestre da Troca","Troque exercícios durante o treino 25 vezes.","repeat","prata","gSwap",25,"trocas"),
-  B("Academia · Extras","gyvoz10","Ouvinte","Treine 10 vezes com a voz ligada.","volume-2","bronze","gVoz",10,"treinos"),
   B("Academia · Extras","gyoff1","Pronto para Tudo","Baixe os exercícios para usar sem internet.","download","bronze","gOff",1,"download"),
   B("Academia · Extras","gyearly5","Madrugador","Comece 5 treinos de academia antes das 7h.","sunrise","bronze","gEarly",5,"treinos"),
   B("Academia · Extras","gynight5","Coruja da Academia","Comece 5 treinos de academia depois das 21h.","moon","prata","gNight",5,"treinos"),
@@ -2439,7 +2439,7 @@ function achGym(p,g,ok,secs,kcal,pet,pg){const A=ACH(p),s=A.s,add=(k,v)=>{s[k]=(
   const ws=gyWeek().getTime(),days=new Set([...y.log.filter(x=>x.d>=ws).map(x=>gyDay(x.d)),...(p.history||[]).filter(h=>h.date>=ws).map(h=>gyDay(h.date))]);
   if(days.size>=y.goal&&s.gwkLast!==ws){s.gwkStreak=(s.gwkLast&&gyWkOf(s.gwkLast)===gyWkOf(ws-7*864e5))?(+s.gwkStreak||0)+1:1;if(s.gwkStreak>(+s.gwkBest||0))s.gwkBest=s.gwkStreak;s.gwkLast=ws;add('gwk',1)}
   {const mp=gyMapWeek(p),n=GY_MG.filter(([k])=>mp[k]>0).length;if(n>(+s.gbestgrp||0))s.gbestgrp=n}
-  if(g.sw)add('gswap',g.sw);if(gyVozOn()&&window.speechSynthesis)add('gvoz',1);
+  if(g.sw)add('gswap',g.sw);
   {const hr=new Date(Date.now()-secs*1000).getHours();if(hr<7)add('gearly',1);if(hr>=21)add('gnight',1)}
   return achCheck(p,A)}
 /* estrutura de conquistas do perfil; na primeira vez refaz as estatísticas pelo histórico e já desbloqueia o que for devido (sem recursão: achCheck recebe A) */
@@ -2453,7 +2453,7 @@ function achCtx(p,A){const s=A.s,own=p.owned||[];
     streak:s.bestStreak||0,early:s.early||0,night:s.night||0,rotas:(s.routes||[]).length,recs:s.recs||0,lv:lvInfo(G(p).xp).l,
     petN:own.filter(k=>k.startsWith('mascot:')).length,petLv:Math.max(0,...Object.values(PD(p)).map(o=>petInfo(+(o||{}).xp||0).l)),
     frames:own.filter(k=>k.startsWith('frame:')).length,peso:(p.wlog||[]).length,
-    gn:s.gn||0,gOk:s.gok||0,gVol:s.gvol||0,gWkStreak:s.gwkBest||0,gBestGrp:s.gbestgrp||0,gSwap:s.gswap||0,gVoz:s.gvoz||0,gEarly:s.gearly||0,gNight:s.gnight||0,gOff:s.goff||0,gBestVol:s.gbestvol||0,gPr:s.gpr||0,gH:(s.gsecs||0)/3600,gBestH:(s.gbestSecs||0)/3600,gSets:s.gsets||0,gKc:s.gkc||0,gWk:s.gwk||0,gPg:s.gpg||0,gPet:s.gpet||0,gGrp:(s.gGrp||[]).length,gCar:s.gcar||0,gAlo:s.galo||0}}
+    gn:s.gn||0,gOk:s.gok||0,gVol:s.gvol||0,gWkStreak:s.gwkBest||0,gBestGrp:s.gbestgrp||0,gSwap:s.gswap||0,gEarly:s.gearly||0,gNight:s.gnight||0,gOff:s.goff||0,gBestVol:s.gbestvol||0,gPr:s.gpr||0,gH:(s.gsecs||0)/3600,gBestH:(s.gbestSecs||0)/3600,gSets:s.gsets||0,gKc:s.gkc||0,gWk:s.gwk||0,gPg:s.gpg||0,gPet:s.gpet||0,gGrp:(s.gGrp||[]).length,gCar:s.gcar||0,gAlo:s.galo||0}}
 /* desbloqueia o que já atingiu a meta; devolve as medalhas novas */
 function achCheck(p,A=ACH(p)){const c=achCtx(p,A),out=[];
   BADGES.forEach(b=>{if(!A.u[b.id]&&(c[b.k]||0)>=b.g){A.u[b.id]=Date.now();out.push(b)}});return out}
@@ -2822,10 +2822,14 @@ window.addEventListener('pagehide',()=>{if(S.mr.ch)mrSendEv('bye',{})});
 const GY_RSHA='240f80216db18050f19d9cd8402ca126476d2b96';
 const GY_RB='https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@'+GY_RSHA+'/';                  /* fonte principal: jsDelivr (cache longo) */
 const GY_RB2='https://raw.githubusercontent.com/RepDB/exercise-dataset/'+GY_RSHA+'/';          /* reserva, se a principal falhar */
-const GY_CDN=GY_RB+'images/flat/',GY_CDN2=GY_RB2+'images/flat/',GY_LOC='ex/';
+/* ordem de busca: ex/ (se existir) → raw.githubusercontent → jsDelivr. O raw é a fonte principal: o repositório (45 MB) fica no limite do jsDelivr, que às vezes falha. */
+const GY_CDN=GY_RB2+'images/flat/',GY_CDN2=GY_RB+'images/flat/',GY_LOC='ex/';
 /* GY_LOCAL: a pasta ex/ existe no site? (null = testando; enquanto não sabe, usa a CDN). Cópias locais são ~2,6x mais leves e ficam no cache do app. */
 let GY_LOCAL=null,GY_LOCALP;
-try{GY_LOCALP=fetch(GY_LOC+'push-up-start.webp',{method:'HEAD',cache:'no-store'}).then(r=>{GY_LOCAL=r.ok&&/image/.test(r.headers.get('content-type')||'')}).catch(()=>{GY_LOCAL=false})}catch(e){GY_LOCAL=false;GY_LOCALP=Promise.resolve()}
+/* teste com <img> (e não fetch): o fetch é bloqueado ao abrir o index.html direto do disco (file://), o que fazia o app ignorar a pasta ex/ e depender só da internet */
+GY_LOCALP=new Promise(ok=>{let done=false;const fin=v=>{if(done)return;done=true;GY_LOCAL=v;ok()};
+  try{const t=new Image();t.onload=()=>fin(true);t.onerror=()=>fin(false);t.src=GY_LOC+'push-up-start.webp?t='+Date.now();setTimeout(()=>fin(false),5000)}catch(e){fin(false)}});
+const gyLoc=()=>GY_LOCAL!==false;   /* enquanto o teste não termina (null), tenta a pasta ex/ primeiro: se faltar, as alternativas da internet entram sozinhas */
 const GY_G={pei:'Peito',cos:'Costas',omb:'Ombros',bic:'Bíceps',tri:'Tríceps',per:'Pernas',glu:'Glúteos',pan:'Panturrilhas',abd:'Abdômen',ant:'Antebraço',car:'Cardio',alo:'Alongamento'};
 const GY_E={c:'Peso corporal',h:'Halteres',b:'Barra',m:'Máquina',k:'Cabo',o:'Corda',e:'Elástico',a:'Aeróbico',p:'Barra fixa',w:'Parede',t:'Toalha',d:'Anilha',l:'Kettlebell',r:'Batente',x:'Caixa/degrau',n:'Banco',i:'Cadeira',s:'Bola suíça',z:'Outros equipamentos'};
 const GY_Q={dumbbell:'Halteres',barbell:'Barra',kettlebell:'Kettlebell',cable:'Cabo',pull_up_bar:'Barra fixa',ez_bar:'Barra W',resistance_band:'Elástico',smith_machine:'Smith',flat_bench:'Banco',loop_band:'Mini band',suspension_trainer:'TRX',rings:'Argolas',bosu_ball:'Bosu',stability_ball:'Bola suíça',leg_press:'Leg press',dip_station:'Paralelas',plates:'Anilha',leg_curl:'Mesa flexora',dip_machine:'Máquina de mergulho',battle_rope:'Corda naval',lat_pulldown_machine:'Puxador',plyo_box:'Caixa',hack_squat:'Hack squat',treadmill:'Esteira',leg_extension:'Cadeira extensora',standing_calf_raise_machine:'Máquina de panturrilha',shoulder_press_machine:'Máquina de ombros',plate_loaded_lateral_raise_machine:'Máquina de elevação lateral',sled:'Trenó',ab_wheel:'Roda abdominal',air_bike:'Air bike',assisted_pullup_machine:'Máquina assistida',chest_press_machine:'Máquina de supino',seated_row_machine:'Máquina de remada',bicycle:'Bicicleta',elliptical:'Elíptico',trap_bar:'Barra hexagonal',hip_abduction_machine:'Cadeira abdutora',hip_adduction_machine:'Cadeira adutora',jump_rope:'Corda de pular',back_extension_machine:'Máquina lombar',bicep_curl_machine:'Máquina de bíceps',chest_fly_machine:'Máquina de crucifixo',preacher_curl_machine:'Máquina Scott',reverse_fly_machine:'Máquina de voador inverso',ab_crunch_machine:'Máquina de abdominal',tricep_extension_machine:'Máquina de tríceps',medicine_ball:'Medicine ball',slam_ball:'Slam ball',wall_ball:'Wall ball',glute_ham_developer:'Banco GHD',pec_deck:'Voador (peck deck)',donkey_calf_raise_machine:'Máquina burro',hip_thrust_machine:'Máquina de elevação de quadril',plate_loaded_dip_machine:'Máquina de mergulho (carga)',shrug_machine:'Máquina de encolhimento',climbing_rope:'Corda de escalada',wrist_roller:'Rolo de punho',sandbag:'Saco de areia',seated_calf_raise_machine:'Panturrilha sentado (máquina)',ski_erg:'SkiErg',stair_climber:'Escada ergométrica',stationary_bike:'Bicicleta ergométrica',rower:'Remo'};
@@ -2836,606 +2840,111 @@ const gyRew=(secs,ok)=>{const m=secs/60;return{coins:Math.round(m*GYM.coinMin+(o
 /* id | nome | grupo | equipamento (código do app) | r = repetições, t = tempo | dica em português (só nos que já tinham) | MET | músculos secundários | equipamento RepDB | nível 1-3
    | grupo de variações | categoria (s força, a alongamento, c cardio, o olímpico, p pliométrico) | marcas (k joelho, l lombar, s ombro = indicado com essa limitação; b = precisa de banco) | i = m (imagem única) */
 const GY_EX=`db-fly|Crucifixo com halteres|pei|h|r|Cotovelos levemente flexionados; abra os braços em arco, alongue o peito e volte juntando.|5|ombros|dumbbell|1|chest-fly|s|klsb|
-machine-chest-fly|Crucifixo na máquina|pei|m|r||5|ombros, serrátil|chest_fly_machine|1|chest-fly|s|kls|
 knee-push-ups|Flexão com joelhos apoiados|pei|c|r|Joelhos no chão e corpo reto dos joelhos à cabeça; desça o peito perto do chão.|5|ombros, abdômen, tríceps||1|push-up|s|kls|
 push-up|Flexão de braço|pei|c|r|Mãos um pouco mais abertas que os ombros, corpo reto; desça o peito até quase tocar o chão e empurre.|5|ombros||1|push-up|s|kls|
 incline-push-ups|Flexão inclinada|pei|c|r|Mãos num banco ou sofá firme: versão mais fácil da flexão. Mantenha o corpo alinhado.|5|ombros, tríceps||1|push-up|s|klsb|
 wall-push-ups|Flexão na parede|pei|c|r|Em pé, de frente para a parede, flexione os cotovelos aproximando o peito. Ótimo para começar.|5|ombros, tríceps||1|push-up|s|kls|
-plate-pullover|Pullover com anilha|pei|d|r||6|serrátil, tríceps|plates|1|pullover|s|b|
-floor-kettlebell-pullover|Pullover no chão com kettlebell|pei|l|r||6|serrátil, tríceps|kettlebell|1|pullover|s||
-smith-machine-decline-bench-press|Supino declinado no Smith|pei|m|r||6|ombros, tríceps|smith_machine|1|bench-press|s|klsb|
-smith-machine-incline-bench-press|Supino inclinado no Smith|pei|m|r||6|tríceps|smith_machine|1|bench-press|s|klsb|
 chest-press-machine|Supino na máquina|pei|m|r|Costas apoiadas e escápulas juntas; empurre as manoplas sem tirar os ombros do encosto.|6|ombros, tríceps|chest_press_machine|1|bench-press|s|kls|
-smith-machine-bench-press|Supino no Smith|pei|m|r||6|ombros, tríceps|smith_machine|1|bench-press|s|klsb|
-trx-chest-press|Supino no TRX|pei|z|r||6|ombros, abdômen, tríceps|suspension_trainer|1|bench-press|s||
-svend-press|Svend press|pei|d|r||5|ombros, tríceps|plates|1||s||
-db-svend-press|Svend press com halteres|pei|h|r||5|ombros, tríceps|dumbbell|1||s||
-kettlebell-svend-press|Svend press com kettlebell|pei|l|r||5|ombros, tríceps|kettlebell|1||s||
-single-db-svend-press|Svend press com um halter|pei|h|r||5|ombros, tríceps|dumbbell|1||s||
 pec-deck|Voador (peck deck)|pei|m|r|Costas apoiadas; feche os braços à frente do peito contraindo e volte devagar.|5|ombros, serrátil|pec_deck|1|chest-fly|s|kls|
-decline-db-fly|Crucifixo declinado com halteres|pei|h|r||5|ombros|dumbbell|2|chest-fly|s|klsb|
-incline-dumbbell-fly|Crucifixo inclinado com halteres|pei|h|r||5|ombros, bíceps|dumbbell|2|chest-fly|s|klsb|
 cable-fly|Crucifixo no cabo (crossover)|pei|k|r|Tronco levemente inclinado; leve as mãos juntas à frente do quadril contraindo o peito.|5|ombros|cable|2|chest-fly|s|kls|
-one-arm-landmine-press|Desenvolvimento landmine unilateral|pei|b|r||6|oblíquos, serrátil, tríceps|barbell|2||s||
-wide-grip-push-ups|Flexão aberta|pei|c|r|Mãos bem afastadas, enfatiza o peito. Desça com controle e suba sem travar os cotovelos.|5|ombros, serrátil, tríceps||2|push-up|s|kls|
-banded-push-up|Flexão com elástico|pei|e|r||6|ombros, serrátil|resistance_band|2|push-up|s|kl|
-stability-ball-push-up-hands-on-ball|Flexão com mãos na bola suíça|pei|s|r||6|ombros, abdômen, serrátil|stability_ball|2|push-up|s||
-stability-ball-push-up|Flexão com pés na bola suíça|pei|s|r||6|ombros, abdômen, serrátil|stability_ball|2|push-up|s||
-decline-push-up|Flexão declinada (pés elevados)|pei|c|r|Pés num banco: mais carga nos ombros e na parte alta do peito.|5|ombros, tríceps||2|push-up|s|klsb|
-spiderman-push-up|Flexão homem-aranha|pei|c|r||5|ombros, flexores do quadril, oblíquos||2|push-up|s|kl|
-ring-push-up|Flexão nas argolas|pei|z|r||6|ombros, serrátil|rings|2|push-up|s||
-balance-dome-push-up|Flexão no Bosu|pei|s|r||6|ombros, abdômen, serrátil|bosu_ball|2|push-up|s|l|
-close-grip-push-ups|Flexão pegada fechada|pei|c|r||5|ombros, serrátil||2|push-up|s|kls|
-planche-lean-floor|Inclinação de planche|pei|c|t||5|abdômen, serrátil, tríceps||2|static-hold|s|kl|m
-straight-bar-dips|Mergulho na barra reta|pei|p|r||6|tríceps|pull_up_bar|2|dips|s|kl|
-triceps-dip-hold-bars|Mergulho nas paralelas (isométrico)|pei|c|t||6|ombros|dip_station|2|dips|s|kl|m
-one-arm-kettlebell-floor-glute-bridge-press|Ponte de glúteos com supino unilateral e kettlebell|pei|l|r||6|ombros, posteriores da coxa, tríceps|kettlebell|2|hip-thrust|s|kls|
-barbell-pullover|Pullover com barra|pei|b|r||6|tríceps|barbell|2|pullover|s|klsb|
-ez-bar-pullover|Pullover com barra W|pei|z|r||6|serrátil, tríceps|ez_bar|2|pullover|s|b|
-bent-arm-ez-bar-pullover|Pullover com barra W e braços flexionados|pei|z|r||6|ombros, serrátil, tríceps|ez_bar|2|pullover|s|b|
-bent-arm-barbell-pullover|Pullover com barra e braços flexionados|pei|b|r||5|serrátil, tríceps|barbell|2|pullover|s|klsb|
-db-pullover|Pullover com halter|pei|h|r||6|tríceps|dumbbell|2|pullover|s|klsb|
-kettlebell-pullover|Pullover com kettlebell|pei|l|r||6|serrátil, tríceps|kettlebell|2|pullover|s|b|
-spoto-press|Spoto press|pei|b|r||6|ombros, tríceps|barbell|2|bench-press|s|klsb|
-ez-bar-bench-press|Supino com barra W|pei|z|r||6|ombros, tríceps|ez_bar|2|bench-press|s|klsb|
 db-bench-press|Supino com halteres|pei|h|r|Deitado, empurre os halteres para cima até quase estender os braços; desça até a linha do peito.|6|ombros, tríceps|dumbbell|2|bench-press|s|klsb|
-decline-bench-press-barbell|Supino declinado com barra|pei|b|r||6|ombros, tríceps|barbell|2|bench-press|s|klsb|
-decline-bench-press-ez-bar|Supino declinado com barra W|pei|z|r||6|ombros, tríceps|ez_bar|2|bench-press|s|klsb|
-decline-bench-press|Supino declinado com halteres|pei|h|r||6|ombros, tríceps|dumbbell|2|bench-press|s|klsb|
 incline-bench-press|Supino inclinado com barra|pei|b|r|Banco a 30–45°; desça a barra até a parte alta do peito e empurre, cotovelos a cerca de 45° do tronco.|6|ombros, tríceps|barbell|2|bench-press|s|klsb|
-incline-bench-ez-bar-press|Supino inclinado com barra W|pei|z|r||6|ombros, tríceps|ez_bar|2|bench-press|s|klsb|
 incline-db-press|Supino inclinado com halteres|pei|h|r|Banco a 30–45°; empurre para cima e traga os halteres de volta sem bater no topo.|6|ombros, tríceps|dumbbell|2|bench-press|s|klsb|
-cable-chest-press|Supino no cabo|pei|k|r||6|ombros, serrátil, tríceps|cable|2|bench-press|s|kls|
-floor-press|Supino no chão|pei|b|r||6|ombros, tríceps|barbell|2|bench-press|s|kls|
-floor-ez-bar-press|Supino no chão com barra W|pei|z|r||6|ombros, tríceps|ez_bar|2|bench-press|s|kls|
-dumbbell-floor-press|Supino no chão com halteres|pei|h|r||6|ombros, tríceps|dumbbell|2|bench-press|s|kls|
-kettlebell-floor-press|Supino no chão com kettlebell|pei|l|r||6|ombros, tríceps|kettlebell|2|floor-press|s||
-one-arm-kettlebell-floor-press|Supino no chão unilateral com kettlebell|pei|l|r||6|ombros, tríceps|kettlebell|2|bench-press|s|kls|
-wide-grip-bench-press|Supino pegada aberta|pei|b|r||6|ombros, tríceps|barbell|2|bench-press|s|klb|
 bench-press|Supino reto com barra|pei|b|r|Escápulas juntas e pés firmes; desça a barra até o peito e empurre. Com cargas altas, treine com um parceiro.|6|ombros, tríceps|barbell|2|bench-press|s|klsb|
-single-arm-dumbbell-bench-press|Supino unilateral com halter|pei|h|r||6|ombros, oblíquos, serrátil|dumbbell|2|bench-press|s|klb|
-ring-support-hold|Sustentação nas argolas|pei|z|t||6|ombros, dorsais, serrátil|rings|2|static-hold|s|kl|m
-archer-push-ups|Flexão arqueiro|pei|c|r|Mãos bem afastadas; desça para um lado esticando o outro braço. Alterne os lados.|5|ombros, abdômen, serrátil||3|push-up|s|kls|
-deficit-push-ups|Flexão em déficit|pei|c|r||5|ombros, serrátil, tríceps||3|push-up|s|kls|
-clap-push-ups|Flexão explosiva|pei|c|r||7|tríceps||3|push-up|s|kl|
-pseudo-planche-push-ups|Flexão pseudo planche|pei|c|r||5|serrátil, tríceps||3|push-up|s|kls|
-front-lever|Front lever (alavanca frontal)|pei|p|t||6|ombros, bíceps, lombar|pull_up_bar|3|static-hold|s|kls|m
-ring-dips|Mergulho nas argolas|pei|z|r||6|ombros|rings|3|dips|s|kl|
-ring-muscle-up|Muscle-up nas argolas|pei|z|r||6|ombros, bíceps, costas|rings|3|pull-up|s||
-planche|Planche|pei|c|t||6|serrátil, tríceps||3|static-hold|s|kls|m
-paused-incline-bench-press|Supino inclinado com pausa|pei|b|r||6|tríceps|barbell|3|bench-press|s|klsb|
-paused-bench-press|Supino reto com pausa|pei|b|r||6|ombros, tríceps|barbell|3|bench-press|s|klsb|
 band-pull-apart|Abertura de braços com elástico|cos|e|r|Braços à frente; abra o elástico levando as mãos para os lados e juntando as escápulas.|5|costas, trapézio|resistance_band|1||s|s|
 assisted-pull-ups|Barra fixa assistida|cos|m|r|Ajuste o apoio para completar as repetições; suba até o queixo passar da barra e desça com controle.|6|bíceps, antebraço, ombros|assisted_pullup_machine|1|pull-up|s|kls|
-band-assisted-pull-ups|Barra fixa assistida com elástico|cos|e|r||6|bíceps, antebraço, ombros|resistance_band|1|pull-up|s|kls|
-scapular-pull-ups|Barra fixa escapular|cos|p|r||6|antebraço, costas|pull_up_bar|1|pull-up|s|kls|
-negative-pull-ups|Barra fixa negativa|cos|p|r||6|bíceps, antebraço, ombros|pull_up_bar|1|pull-up|s|kls|
-bodyweight-good-morning|Bom-dia com peso corporal|cos|c|r||5|glúteos||1|deadlift|s|kls|
-smith-machine-good-morning|Bom-dia no Smith|cos|m|r||6|glúteos|smith_machine|1|deadlift|s|ks|
-shrug|Encolhimento com barra|cos|b|r|Suba os ombros em direção às orelhas, segure um instante e desça sem girar os ombros.|5|costas|barbell|1|shrug|s|kls|
 back-extension|Extensão lombar (banco romano)|cos|c|r||3.5|glúteos, posteriores da coxa||1|back-extension|s|kls|
-machine-back-extension|Extensão lombar na máquina|cos|m|r||5|glúteos, posteriores da coxa|back_extension_machine|1|back-extension|s|kls|
-trx-face-pull|Face pull no TRX|cos|z|r||6|trapézio|suspension_trainer|1|reverse-fly|s||
-hyperextension-hold-bench|Hiperextensão isométrica no banco|cos|c|t||3.5|posteriores da coxa||1|back-extension|s|ks|m
-reverse-tabletop-hold|Mesa reversa (isométrico)|cos|c|t||5|posteriores da coxa, ombros, tríceps||1|plank|s||m
-locust-pose|Postura do gafanhoto|cos|c|t||5|posteriores da coxa, ombros||1||s||m
 lat-pulldown|Puxada alta no pulley|cos|k|r|Puxe a barra até a altura do peito, cotovelos para baixo, tronco levemente inclinado e sem balançar.|6|bíceps, ombros, costas|cable|1|pull-up|s|lks|
-v-bar-lat-pulldown|Puxada com triângulo|cos|m|r||6|bíceps, costas, trapézio|lat_pulldown_machine|1|lat-pulldown|s|sl|
-kneeling-cable-row|Remada ajoelhado no cabo|cos|k|r||6|bíceps, ombros, costas|cable|1||s|l|
-chest-supported-smith-machine-row|Remada apoiada no peito no Smith|cos|m|r||6|bíceps, ombros|smith_machine|1|row|s|lksb|
 chest-supported-machine-row|Remada com apoio no peito|cos|m|r||6|bíceps, ombros, trapézio|seated_row_machine|1|row|s|lks|
-banded-standing-row|Remada com elástico|cos|e|r|Elástico preso à frente; puxe os cotovelos para trás juntando as escápulas.|6|bíceps, ombros, trapézio|resistance_band|1|row|s|kls|
-chest-supported-kettlebell-row|Remada com kettlebell apoiado no peito|cos|l|r||6|bíceps, ombros, trapézio|kettlebell|1|row|s|b|
-smith-machine-bent-over-row|Remada curvada no Smith|cos|m|r||6|bíceps, lombar, trapézio|smith_machine|1|row|s|ks|
-smith-machine-reverse-grip-bent-over-row|Remada curvada supinada no Smith|cos|m|r||6|lombar, costas, trapézio|smith_machine|1|row|s|ks|
-ring-row|Remada nas argolas|cos|z|r||6|bíceps, ombros, trapézio|rings|1|row|s||
-trx-row|Remada no TRX|cos|z|r||6|bíceps, ombros, trapézio|suspension_trainer|1|row|s||
-band-shoulder-external-rotation|Rotação externa de ombro com elástico|cos|e|r||5|ombros|resistance_band|1|shoulder-rotation|s|kls|
 superman|Superman|cos|c|r|De barriga para baixo, eleve braços e pernas contraindo lombar e glúteos.|3.5|posteriores da coxa||1|back-extension|s|kls|
 pull-up|Barra fixa|cos|p|r|Pegada pronada; puxe até o queixo passar da barra e desça por completo, com controle.|6|bíceps, ombros, costas|pull_up_bar|2|pull-up|s|kls|
-neutral-grip-pull-ups|Barra fixa com pegada neutra|cos|p|r||6|bíceps, antebraço, costas|pull_up_bar|2|pull-up|s|kls|
-wide-grip-pull-ups|Barra fixa pegada aberta|cos|p|r||6|bíceps, ombros, costas|pull_up_bar|2|pull-up|s|kl|
-close-grip-pull-ups|Barra fixa pegada fechada|cos|p|r||6|costas|pull_up_bar|2|pull-up|s|kls|
 chin-ups|Barra fixa supinada|cos|p|r|Palmas voltadas para você; trabalha costas e bastante bíceps.|6|costas|pull_up_bar|2|pull-up|s|kls|
-bird-dog-hold|Bird dog isométrico|cos|c|t||3.5|glúteos, oblíquos, ombros||2|back-extension|s|lks|m
-downward-dog-to-upward-dog|Cachorro olhando para baixo para cachorro olhando para cima|cos|c|r||5|peito, serrátil, tríceps||2||s||
-dumbbell-face-pull|Face pull com halteres|cos|h|r||5|bíceps, trapézio|dumbbell|2|reverse-fly|s|kls|
-ring-face-pull|Face pull nas argolas|cos|z|r||6|trapézio|rings|2|reverse-fly|s|kls|
-jefferson-curl|Jefferson curl|cos|h|r||6|glúteos|dumbbell|2||s||
 deadlift|Levantamento terra|cos|b|r|Barra rente às pernas e coluna neutra; empurre o chão e estenda quadril e joelhos juntos.|6|quadríceps, trapézio|barbell|2|deadlift|s|sk|
-hex-bar-deadlift|Levantamento terra com barra hexagonal|cos|b|r||6|antebraço, posteriores da coxa, trapézio|trap_bar|2|deadlift|s|sk|
-dumbbell-deadlift|Levantamento terra com halteres|cos|h|r||6|dorsais, quadríceps, trapézio|dumbbell|2|deadlift|s|sk|
-kettlebell-deadlift|Levantamento terra com kettlebell|cos|l|r||6|antebraço, quadríceps|kettlebell|2|deadlift|s|sk|
-rack-pull|Levantamento terra no rack (rack pull)|cos|b|r||6|antebraço, dorsais|barbell|2|deadlift|s||
-sumo-deadlift|Levantamento terra sumô|cos|b|r||6|lombar, posteriores da coxa|barbell|2|deadlift|s|sk|
-pilates-leg-pull-back|Pilates: prancha reversa com elevação de perna|cos|c|r||5|posteriores da coxa, ombros, tríceps||2||s||
-thoracic-bridge|Ponte torácica|cos|c|t||5|ombros, tríceps||2||s|kls|m
-bow-pose|Postura do arco|cos|c|t||5|posteriores da coxa, peito||2||s||m
-reverse-plank|Prancha reversa|cos|c|t||5|posteriores da coxa, ombros, tríceps||2|plank|s|kls|m
-straight-arm-pulldown|Pullover no cabo (braços estendidos)|cos|k|r|Braços quase estendidos; leve a barra até as coxas contraindo os dorsais.|5|ombros, tríceps|cable|2|pullover|s|kls|
-close-grip-lat-pulldown|Puxada alta com pegada fechada|cos|k|r|Pegada fechada: puxe até o peito levando os cotovelos para trás e para baixo.|6|bíceps, ombros, costas|cable|2|pull-up|s|lks|
-reverse-grip-lat-pulldown|Puxada supinada|cos|k|r||6|ombros, costas|cable|2|pull-up|s|lks|
-one-arm-lat-pulldown|Puxada unilateral no cabo|cos|k|r||6|bíceps, ombros, costas|cable|2|lat-pulldown|s||
-pendlay-row|Remada Pendlay|cos|b|r||6|bíceps, lombar, ombros|barbell|2|row|s|ks|
-t-bar-row|Remada cavalinho (T-bar)|cos|b|r||6|bíceps, lombar, trapézio|barbell|2|row|s|ks|
-double-kettlebell-row|Remada com dois kettlebells|cos|l|r||6|bíceps, lombar, trapézio|kettlebell|2|row|s|kls|
-chest-supported-db-row|Remada com halteres apoiado no peito|cos|h|r||6|bíceps, ombros|dumbbell|2|row|s|lksb|
 barbell-row|Remada curvada com barra|cos|b|r|Joelhos levemente flexionados e coluna reta; puxe a barra até a barriga.|6|bíceps, ombros|barbell|2|row|s|ks|
-bent-over-ez-bar-row|Remada curvada com barra W|cos|z|r||6|bíceps, ombros|ez_bar|2|row|s|ks|
 bent-over-db-row|Remada curvada com halteres|cos|h|r|Tronco inclinado e coluna neutra; puxe os halteres em direção ao quadril.|6|bíceps, ombros, trapézio|dumbbell|2|row|s||
-cable-bent-over-row|Remada curvada no cabo|cos|k|r||6|bíceps, ombros|cable|2|row|s|kls|
-reverse-grip-bent-over-row|Remada curvada supinada|cos|b|r||6|bíceps, lombar, trapézio|barbell|2|row|s|ks|
 inverted-row|Remada invertida|cos|b|r||6|bíceps, ombros, abdômen|barbell|2|row|s|kls|
-rings-inverted-row|Remada invertida nas argolas|cos|z|r||6|bíceps, antebraço, ombros|rings|2|row|s||
-bench-pull|Remada no banco|cos|b|r||6|bíceps, ombros, trapézio|barbell|2|row|s|lks|
-dumbbell-bench-pull|Remada no banco com halteres|cos|h|r||6|bíceps, ombros|dumbbell|2|row|s|kls|
-sled-row|Remada no trenó|cos|z|r||6|bíceps, glúteos, ombros|sled|2||s||
-double-kettlebell-rear-delt-row|Remada para ombro posterior com dois kettlebells|cos|l|r||6|bíceps, lombar, dorsais|kettlebell|2|rear-delt-row|s|k|
-renegade-row|Remada renegada|cos|h|r||6|bíceps, oblíquos, abdômen|dumbbell|2|row|s|kls|
 seated-cable-row|Remada sentada no cabo|cos|k|r|Coluna reta; puxe o triângulo até o abdômen juntando as escápulas e volte devagar.|6|bíceps, lombar, ombros|cable|2|row|s|kls|
-wide-grip-seated-cable-row|Remada sentada pegada aberta|cos|k|r||6|bíceps, ombros|cable|2|row|s|kls|
-ez-bar-reverse-grip-row|Remada supinada com barra W|cos|z|r||6|ombros, costas, trapézio|ez_bar|2|row|s||
 single-arm-db-row|Remada unilateral com halter|cos|h|r|Uma mão e um joelho no banco; puxe o halter até o quadril sem girar o tronco.|6|bíceps, ombros|dumbbell|2|row|s|klsb|
-single-arm-chest-supported-dumbbell-row|Remada unilateral com halter apoiado no peito|cos|h|r||6|bíceps, ombros|dumbbell|2|row|s|lksb|
-one-arm-kettlebell-row|Remada unilateral com kettlebell|cos|l|r||6|bíceps, ombros, trapézio|kettlebell|2|row|s|kls|
-one-arm-seated-cable-row|Remada unilateral no cabo|cos|k|r||6|bíceps, ombros, trapézio|cable|2|row|s|kls|
-cable-external-rotation|Rotação externa no cabo|cos|k|r||5|ombros|cable|2|shoulder-rotation|s|kls|
-flexed-arm-hang|Suspensão com braços flexionados|cos|p|t||6|bíceps, antebraço, costas|pull_up_bar|2|static-hold|s|kl|m
-supported-shoulderstand|Vela apoiada (invertida)|cos|c|t||5|glúteos, trapézio||2||s||m
-back-lever|Back lever (alavanca para trás)|cos|p|t||6|ombros, glúteos, abdômen|pull_up_bar|3||s||m
-human-flag|Bandeira humana|cos|p|t||6|ombros, glúteos, peito|pull_up_bar|3|static-hold|s|kls|m
-archer-pull-ups|Barra fixa arqueiro|cos|p|r||6|bíceps, antebraço, ombros|pull_up_bar|3|pull-up|s|kls|
-behind-the-neck-pull-ups|Barra fixa atrás da nuca|cos|p|r||6|bíceps, ombros, costas|pull_up_bar|3|pull-up|s|kl|
-pause-pull-up|Barra fixa com pausa|cos|p|r||6|bíceps, ombros, costas|pull_up_bar|3|pull-up|s|kls|
-weighted-pull-up|Barra fixa com peso|cos|p|r||6|bíceps, ombros, costas|pull_up_bar|3|pull-up|s|kls|
-commando-pull-up|Barra fixa comando|cos|p|r||6|bíceps, antebraço, oblíquos|pull_up_bar|3|pull-up|s|kl|
-pause-deadlift|Levantamento terra com pausa|cos|b|r||6|quadríceps, trapézio|barbell|3|deadlift|s|sk|
-deficit-deadlift|Levantamento terra em déficit|cos|b|r||6|dorsais, quadríceps, trapézio|barbell|3|deadlift|s|sk|
-muscle-ups|Muscle-up na barra|cos|p|r||6|ombros, bíceps, peito|pull_up_bar|3||s|kl|
-behind-the-neck-lat-pulldown|Puxada atrás da nuca|cos|m|r||6|ombros, costas, trapézio|lat_pulldown_machine|3|lat-pulldown|s||
-rope-climb|Subida na corda|cos|z|r||6|bíceps, antebraço, abdômen|climbing_rope|3||s||m
 rear-delt-fly|Crucifixo inverso|omb|h|r|Tronco inclinado; abra os braços para os lados trabalhando a parte de trás dos ombros.|5|trapézio|dumbbell|1|reverse-fly|s|kls|
 machine-shoulder-press|Desenvolvimento na máquina|omb|m|r||6|trapézio, tríceps|shoulder_press_machine|1|overhead-press|s|kl|
-smith-machine-shoulder-press|Desenvolvimento no Smith|omb|m|r||6|trapézio, tríceps|smith_machine|1|overhead-press|s|kl|
-seated-smith-machine-shoulder-press|Desenvolvimento sentado no Smith|omb|m|r||6|trapézio, tríceps|smith_machine|1|overhead-press|s|kl|
-single-arm-machine-shoulder-press|Desenvolvimento unilateral na máquina|omb|m|r||6|trapézio, tríceps|shoulder_press_machine|1|overhead-press|s|kl|
 dumbbell-front-raise|Elevação frontal|omb|h|r|Eleve os halteres à frente até a altura dos olhos, sem balançar o corpo.|5|ombros|dumbbell|1|front-raise|s|kls|
-ez-bar-front-raise|Elevação frontal com barra W|omb|z|r||5|serrátil|ez_bar|1|front-raise|s||
 lateral-raise|Elevação lateral|omb|h|r|Eleve os halteres até a altura dos ombros, cotovelos levemente flexionados; desça devagar.|5|ombros|dumbbell|1|lateral-raise|s|kls|
-bodyweight-lateral-raise|Elevação lateral com peso corporal|omb|c|r||3.5|ombros, trapézio||1||s||
-side-lying-lateral-raise|Elevação lateral deitado de lado|omb|h|r||5|manguito rotador, trapézio|dumbbell|1||s|b|
-plate-loaded-lateral-raise|Elevação lateral na máquina|omb|m|r||5|ombros, trapézio|plate_loaded_lateral_raise_machine|1|lateral-raise|s|kls|
-seated-dumbbell-lateral-raise|Elevação lateral sentado com halteres|omb|h|r||5|ombros, trapézio|dumbbell|1|lateral-raise|s|klsb|
-single-arm-plate-loaded-lateral-raise|Elevação lateral unilateral na máquina com carga|omb|m|r||5|ombros, trapézio|plate_loaded_lateral_raise_machine|1|lateral-raise|s|kls|
-ez-bar-shrug|Encolhimento com barra W|omb|z|r||5|costas|ez_bar|1|shrug|s|kls|
 db-shrug|Encolhimento com halteres|omb|h|r|Suba os ombros em direção às orelhas, segure um instante e desça.|5|costas|dumbbell|1|shrug|s|kls|
-kettlebell-shrug|Encolhimento com kettlebell|omb|l|r||5|antebraço|kettlebell|1|shrug|s||
-plate-loaded-shrug|Encolhimento na máquina com carga|omb|m|r||5|antebraço|shrug_machine|1|shrug|s|kls|
-smith-machine-shrug|Encolhimento no Smith|omb|m|r||5|antebraço|smith_machine|1|shrug|s|kls|
 face-pull|Face pull|omb|k|r|Puxe a corda em direção ao rosto abrindo os cotovelos: ombro posterior e postura.|6|trapézio|cable|1|reverse-fly|s|kls|
-isometric-neck-side|Flexão lateral de pescoço isométrica|omb|c|t||3.5|||1||s|s|m
-kettlebell-halo|Halo com kettlebell|omb|l|r||5|ombros, trapézio|kettlebell|1||s|s|
-kettlebell-rack-hold|Kettlebell na posição rack (isométrico)|omb|l|t||6|bíceps, antebraço, oblíquos|kettlebell|1|overhead-press|s|kl|m
-smith-machine-upright-row|Remada alta no Smith|omb|m|r||6|ombros, bíceps|smith_machine|1|upright-row|s|kl|
-machine-reverse-fly|Voador inverso (peck deck)|omb|m|r||5|costas, trapézio|reverse_fly_machine|1|reverse-fly|s|kls|
-three-legged-dog|Cachorro de três apoios|omb|c|t||5|posteriores da coxa, trapézio||2||s||m
-double-db-overhead-carry|Caminhada com dois halteres acima da cabeça|omb|h|t||5.5|lombar, serrátil, core|dumbbell|2||s||m
-db-overhead-carry|Caminhada com halter acima da cabeça|omb|h|t||5.5|oblíquos, lombar, serrátil|dumbbell|2||s||m
-kettlebell-overhead-carry|Caminhada com kettlebell acima da cabeça|omb|l|t||5.5|antebraço, oblíquos, lombar|kettlebell|2||s||m
-kettlebell-farmers-walk|Caminhada do fazendeiro com kettlebell|omb|l|t||5.5|lombar, glúteos, quadríceps|kettlebell|2|cardio|s|k|m
-cable-reverse-fly|Crucifixo inverso no cabo|omb|k|r||5|costas, trapézio|cable|2|reverse-fly|s|kls|
-double-kettlebell-dead-split-snatch|Dead split snatch com dois kettlebells|omb|l|r||8|lombar, posteriores da coxa, quadríceps|kettlebell|2|snatch|o||
-arnold-press|Desenvolvimento Arnold|omb|h|r|Comece com as palmas voltadas para você e gire os punhos enquanto empurra os halteres acima da cabeça.|6|serrátil, trapézio, tríceps|dumbbell|2|overhead-press|s|kl|
-behind-the-neck-press|Desenvolvimento atrás da nuca|omb|b|r||6|trapézio, tríceps|barbell|2|overhead-press|s|k|
 ohp|Desenvolvimento com barra em pé|omb|b|r|Em pé, barra na altura da clavícula; empurre acima da cabeça com o abdômen contraído.|6|trapézio, tríceps|barbell|2|overhead-press|s|kls|
 dumbbell-shoulder-press|Desenvolvimento em pé com halteres|omb|h|r||6|trapézio, tríceps|dumbbell|2|overhead-press|s|kl|
-seated-barbell-overhead-press|Desenvolvimento sentado com barra|omb|b|r||6|ombros, trapézio, tríceps|barbell|2|overhead-press|s|b|
 seated-db-press|Desenvolvimento sentado com halteres|omb|h|r|Sentado com as costas apoiadas, empurre os halteres acima da cabeça sem arquear a lombar.|6|trapézio, tríceps|dumbbell|2|overhead-press|s|klb|
-one-arm-kettlebell-shoulder-press|Desenvolvimento unilateral com kettlebell|omb|l|r||6|oblíquos, trapézio, tríceps|kettlebell|2|overhead-press|s|kl|
-trx-y-fly|Elevação em Y no TRX|omb|z|r||5|ombros, costas|suspension_trainer|2|reverse-fly|s||
-barbell-front-raise|Elevação frontal com barra|omb|b|r||5|ombros, peito, serrátil|barbell|2|front-raise|s|kls|
-cable-front-raise|Elevação frontal no cabo|omb|k|r||5|ombros, peito|cable|2|front-raise|s|kls|
-straight-bar-cable-front-raise|Elevação frontal no cabo com barra reta|omb|k|r||5|ombros, peito|cable|2|front-raise|s|kls|
-cable-lateral-raise|Elevação lateral no cabo|omb|k|r||5|ombros, trapézio|cable|2||s||
-dumbbell-reverse-fly|Elevação posterior curvado|omb|h|r||5|costas, trapézio|dumbbell|2|reverse-fly|s|kls|
-behind-the-back-barbell-shrug|Encolhimento com barra atrás das costas|omb|b|r||5|antebraço, costas|barbell|2|shrug|s|kls|
-chest-supported-dumbbell-shrug|Encolhimento com halteres apoiado no peito|omb|h|r||5|ombros, costas|dumbbell|2|shrug|s|kls|
-pike-push-ups|Flexão em pike|omb|c|r|Quadril elevado em V; flexione os cotovelos levando a cabeça em direção ao chão: foco nos ombros.|5|trapézio, tríceps||2|push-up|s|kls|
-kettlebell-overhead-hold|Kettlebell acima da cabeça (isométrico)|omb|l|t||6|oblíquos, serrátil, trapézio|kettlebell|2|overhead-press|s|kl|m
-landmine-press|Landmine press|omb|b|r||6|serrátil, tríceps|barbell|2||s||
-landmine-single-arm-overhead-hold|Landmine unilateral acima da cabeça (isométrico)|omb|b|t||6|oblíquos, peito, serrátil|barbell|2||s||m
-muscle-snatch|Muscle snatch|omb|b|r||8|lombar, glúteos, posteriores da coxa|barbell|2|snatch|o||
-dolphin-pose|Postura do golfinho|omb|c|t||5|posteriores da coxa, serrátil||2||s||m
-push-press|Push press|omb|b|r||6|quadríceps, tríceps|barbell|2|overhead-press|s|k|
-double-kettlebell-push-press|Push press com dois kettlebells|omb|l|r||6|glúteos, ombros, quadríceps|kettlebell|2|overhead-press|s||
-one-arm-dumbbell-push-press|Push press unilateral com halter|omb|h|r||6|glúteos, ombros, oblíquos|dumbbell|2|overhead-press|s||
-one-arm-kettlebell-push-press|Push press unilateral com kettlebell|omb|l|r||6|glúteos, quadríceps, trapézio|kettlebell|2|overhead-press|s|k|
-upright-row|Remada alta|omb|b|r|Puxe a barra rente ao corpo até a altura do peito, com os cotovelos acima das mãos e sem balançar.|6|ombros, bíceps|barbell|2|upright-row|s|kl|
-ez-bar-upright-row|Remada alta com barra W|omb|z|r||6|ombros, bíceps|ez_bar|2|upright-row|s|kl|
-dumbbell-upright-row|Remada alta com halteres|omb|h|r||6|ombros, bíceps, costas|dumbbell|2|upright-row|s||
-cable-upright-row|Remada alta no cabo|omb|k|r||6|ombros, bíceps|cable|2|upright-row|s|kl|
-barbell-rear-delt-row|Remada para ombro posterior com barra|omb|b|r||6|dorsais, costas, trapézio|barbell|2|rear-delt-row|s||
-chin-tuck-hold|Retração de queixo (isométrico)|omb|c|t||5|costas||2||s|ksl|m
-dumbbell-snatch|Snatch com halter|omb|h|r||8|lombar, posteriores da coxa, quadríceps|dumbbell|2|snatch|o||
-double-kettlebell-overhead-carry|Caminhada com dois kettlebells acima da cabeça|omb|l|t||5.5|lombar, antebraço, serrátil|kettlebell|3||s||m
-double-kettlebell-clean-and-press|Clean and press com dois kettlebells|omb|l|r||8|glúteos, quadríceps, abdômen|kettlebell|3|clean|s||
-paused-ohp|Desenvolvimento com barra com pausa|omb|b|r||6|trapézio, tríceps|barbell|3|overhead-press|s|kls|
-one-arm-kettlebell-bottoms-up-press|Desenvolvimento com kettlebell de cabeça para baixo|omb|l|r||6|antebraço, ombros, serrátil|kettlebell|3|overhead-press|s|s|
-handstand-push-ups|Flexão em parada de mãos na parede|omb|c|r||5|ombros, abdômen, trapézio||3|push-up|s|kl|
-kettlebell-bottoms-up-hold|Kettlebell de cabeça para baixo (isométrico)|omb|l|t||6|ombros, oblíquos, serrátil|kettlebell|3|overhead-press|s|s|m
 preacher-curl|Rosca Scott com barra W|bic|z|r||5|bíceps|ez_bar|1|bicep-curl|s|kslb|
-db-preacher-curl|Rosca Scott com halteres|bic|h|r||5|bíceps, antebraço|dumbbell|1|bicep-curl|s|kslb|
-machine-preacher-curl|Rosca Scott na máquina|bic|m|r||5|bíceps|preacher_curl_machine|1||s||
-machine-bicep-curl|Rosca bíceps na máquina|bic|m|r||5|bíceps|bicep_curl_machine|1|bicep-curl|s|ksl|
-trx-bicep-curl|Rosca bíceps no TRX|bic|z|r||5|bíceps, antebraço|suspension_trainer|1|bicep-curl|s||
-close-grip-ez-bar-curl|Rosca com barra W pegada fechada|bic|z|r||5|bíceps|ez_bar|1|bicep-curl|s||
-kettlebell-curl|Rosca com kettlebell|bic|l|r||5|bíceps, antebraço|kettlebell|1|bicep-curl|s|ksl|
-kettlebell-curl-iso-hold|Rosca com kettlebell isométrica|bic|l|t||5|antebraço|kettlebell|1|bicep-curl|s|ksl|m
 concentration-curl|Rosca concentrada|bic|h|r|Sentado, cotovelo apoiado na parte interna da coxa; contraia no topo.|5|bíceps|dumbbell|1|bicep-curl|s|kslb|
-kettlebell-concentration-curl|Rosca concentrada com kettlebell|bic|l|r||5|bíceps|kettlebell|1||s||
-double-kettlebell-bicep-curl|Rosca de bíceps com dois kettlebells|bic|l|r||5|bíceps, antebraço|kettlebell|1|bicep-curl|s||
 barbell-curl|Rosca direta com barra|bic|b|r||5|bíceps, antebraço|barbell|1|bicep-curl|s|ksl|
 ez-bar-curl|Rosca direta com barra W (EZ)|bic|z|r||5|bíceps, antebraço|ez_bar|1|bicep-curl|s|ksl|
 bicep-curl|Rosca direta com halteres|bic|h|r|Cotovelos junto ao corpo; flexione sem balançar o tronco e desça controlando.|5|bíceps, antebraço|dumbbell|1|bicep-curl|s|ksl|
-close-grip-barbell-curl|Rosca direta pegada fechada|bic|b|r||5|bíceps, antebraço|barbell|1|barbell-curl|s||
-ez-bar-reverse-curl|Rosca inversa com barra W|bic|z|r||5|bíceps|ez_bar|1|bicep-curl|s|ksl|
-db-reverse-curl|Rosca inversa com halteres|bic|h|r||5|bíceps|dumbbell|1|bicep-curl|s|ksl|
 hammer-curl|Rosca martelo|bic|h|r|Palmas voltadas uma para a outra; trabalha bíceps e antebraço.|5|antebraço|dumbbell|1|bicep-curl|s|ksl|
-kettlebell-hammer-curl|Rosca martelo com kettlebell|bic|l|r||5|antebraço|kettlebell|1|bicep-curl|s||
 cable-curl|Rosca no cabo|bic|k|r|Tensão constante: suba a barra até os ombros e desça devagar.|5|bíceps|cable|1|bicep-curl|s|ksl|
 seated-dumbbell-curl|Rosca sentado com halteres|bic|h|r||5|bíceps, antebraço|dumbbell|1|bicep-curl|s|kslb|
-barbell-preacher-curl|Rosca Scott com barra|bic|b|r||5|bíceps|barbell|2|bicep-curl|s||
-one-arm-dumbbell-preacher-curl|Rosca Scott unilateral com halter|bic|h|r||5|bíceps, antebraço|dumbbell|2|bicep-curl|s|kslb|
-zottman-curl|Rosca Zottman|bic|h|r||5|bíceps, antebraço|dumbbell|2|bicep-curl|s|ksl|
-spider-curl|Rosca aranha|bic|h|r||5|bíceps|dumbbell|2|bicep-curl|s|kslb|
-cheat-curl|Rosca direta com impulso|bic|b|r||5|bíceps, antebraço, lombar|barbell|2|bicep-curl|s|ksl|
-strict-curl|Rosca direta estrita|bic|h|r||5|bíceps, antebraço|dumbbell|2|bicep-curl|s|ksl|
-drag-curl|Rosca drag|bic|b|r||5|bíceps|barbell|2|barbell-curl|s||
-dumbbell-curl-and-press|Rosca e desenvolvimento com halteres|bic|h|r||6|bíceps, ombros, trapézio|dumbbell|2|overhead-press|s|k|
-incline-db-curl|Rosca inclinada com halteres|bic|h|r||5|bíceps|dumbbell|2|bicep-curl|s|kslb|
-preacher-hammer-curl|Rosca martelo Scott|bic|h|r||5|bíceps|dumbbell|2|bicep-curl|s|kslb|
-cross-body-hammer-curl|Rosca martelo cruzada|bic|h|r||5|bíceps, antebraço|dumbbell|2|bicep-curl|s|ksl|
-cable-hammer-curl|Rosca martelo na corda|bic|k|r||5|antebraço|cable|2|bicep-curl|s||
-incline-hammer-curl|Rosca martelo no banco inclinado|bic|h|r||5|antebraço|dumbbell|2|bicep-curl|s|kslb|
-single-arm-hammer-curl|Rosca martelo unilateral|bic|h|r||5|bíceps, antebraço|dumbbell|2|bicep-curl|s|ksl|
-ez-bar-spider-curl|Rosca spider com barra W|bic|z|r||5|bíceps, antebraço|ez_bar|2|bicep-curl|s|kslb|
-one-arm-kettlebell-bicep-curl|Rosca unilateral com kettlebell|bic|l|r||5|bíceps, antebraço|kettlebell|2|bicep-curl|s|ksl|
-banded-overhead-press|Desenvolvimento com elástico|tri|e|r||6|ombros, serrátil, trapézio|resistance_band|1|overhead-press|s|kl|
-bodyweight-overhead-press|Desenvolvimento com peso corporal|tri|c|r||5|serrátil, trapézio||1|overhead-press|s|kl|
 overhead-tricep-extension|Extensão de tríceps acima da cabeça com halter|tri|h|r||5||dumbbell|1|overhead-tricep-extension|s|kls|
-seated-dip-machine|Mergulho sentado na máquina|tri|m|r||6|ombros, peito|dip_machine|1|dips|s|kls|
-assisted-dips|Paralelas assistida|tri|m|r||6|ombros, costas|dip_machine|1|dips|s|kl|
 tricep-kickback|Tríceps coice|tri|h|r|Tronco inclinado, cotovelo junto ao corpo; estenda o antebraço para trás.|5||dumbbell|1|tricep-kickback|s|ksl|
-one-arm-kettlebell-tricep-kickback|Tríceps coice unilateral com kettlebell|tri|l|r||5|ombros|kettlebell|1|tricep-kickback|s||
-dumbbell-tricep-extension|Tríceps francês com halter|tri|h|r|Halter acima da cabeça; flexione os cotovelos descendo atrás da nuca e estenda.|5||dumbbell|1|overhead-tricep-extension|s|kls|
-seated-dumbbell-tricep-extension|Tríceps francês sentado com halter|tri|h|r||5|ombros|dumbbell|1|overhead-tricep-extension|s|klsb|
-single-arm-dumbbell-overhead-tricep-extension|Tríceps francês unilateral com halter|tri|h|r||5|oblíquos|dumbbell|1|overhead-tricep-extension|s||
-machine-triceps-extension|Tríceps na máquina|tri|m|r||5||tricep_extension_machine|1|tricep-pushdown|s|kls|
-v-bar-tricep-pushdown|Tríceps no cabo com triângulo|tri|k|r||5||cable|1|tricep-pushdown|s||
 tricep-pushdown|Tríceps no pulley|tri|k|r|Cotovelos fixos ao lado do corpo; estenda os braços para baixo e volte controlando.|5||cable|1|tricep-pushdown|s|ksl|
-double-kettlebell-overhead-press|Desenvolvimento com dois kettlebells|tri|l|r||6|abdômen, serrátil, trapézio|kettlebell|2|overhead-press|s|kl|
-one-arm-dumbbell-shoulder-press|Desenvolvimento unilateral com halter|tri|h|r||6|ombros, oblíquos, serrátil|dumbbell|2|overhead-press|s|kl|
 diamond-push-ups|Flexão diamante (tríceps)|tri|c|r|Mãos juntas sob o peito, polegares e indicadores formando um diamante; cotovelos rentes ao corpo.|5|ombros, serrátil||2|push-up|s|kls|
-crab-dips|Mergulho de caranguejo|tri|c|r||5|ombros, glúteos, peito||2|plank|s||
-reverse-plank-dips|Mergulho em prancha reversa|tri|c|r||5|lombar, glúteos, ombros||2|plank|s||
 bench-dips|Mergulho no banco|tri|c|r|Mãos no banco atrás do corpo; desça flexionando os cotovelos até 90° e suba.|5|ombros, peito||2|dips|s|klb|
-triceps-dip-hold-bench|Mergulho no banco (isométrico)|tri|c|t||5|ombros, peito||2|dips|s|klb|m
-plate-loaded-seated-dip-machine|Mergulho sentado na máquina com carga|tri|m|r||6|ombros, peito|plate_loaded_dip_machine|2|dips|s|kls|
 dips|Paralelas (mergulho)|tri|c|r|Nas paralelas, desça até os cotovelos formarem cerca de 90° e suba sem travar por completo.|6|ombros|dip_station|2|dips|s|kl|
-push-jerk|Push jerk|tri|b|r||8|glúteos, quadríceps, trapézio|barbell|2|jerk|o||
-dumbbell-push-press|Push press com halteres|tri|h|r||6|glúteos, ombros, quadríceps|dumbbell|2||s||
-close-grip-ez-bar-bench-press|Supino com barra W pegada fechada|tri|z|r||6|ombros, peito|ez_bar|2|bench-press|s|klsb|
-close-grip-db-bench-press|Supino com halteres pegada fechada|tri|h|r||6|ombros, peito|dumbbell|2|bench-press|s|klsb|
 close-grip-bench-press|Supino fechado|tri|b|r|Pegada na largura dos ombros e cotovelos junto ao corpo: mais carga no tríceps.|6|ombros, peito|barbell|2|bench-press|s|klsb|
-close-grip-incline-bench|Supino inclinado pegada fechada|tri|b|r||6|ombros, peito|barbell|2|bench-press|s|klsb|
-kettlebell-close-grip-floor-press|Supino no chão pegada fechada com kettlebell|tri|l|r||6|ombros, peito|kettlebell|2|floor-press|s||
-cable-tricep-kickback|Tríceps coice no cabo|tri|k|r||5|ombros|cable|2|tricep-kickback|s|ksl|
-barbell-overhead-extension|Tríceps francês com barra|tri|b|r||5||barbell|2|overhead-tricep-extension|s||
-ez-bar-overhead-extension|Tríceps francês com barra W|tri|z|r||5||ez_bar|2|overhead-tricep-extension|s||
-kettlebell-overhead-tricep-extension|Tríceps francês com kettlebell|tri|l|r||5||kettlebell|2|overhead-tricep-extension|s||
-cable-overhead-tricep-extension|Tríceps francês no cabo|tri|k|r||5|ombros|cable|2|overhead-tricep-extension|s|kls|
-trx-tricep-extension|Tríceps no TRX|tri|z|r||5||suspension_trainer|2|overhead-tricep-extension|s||
-single-arm-tricep-pushdown|Tríceps no cabo unilateral|tri|k|r||6|antebraço|cable|2|tricep-pushdown|s|ksl|
 skull-crusher|Tríceps testa|tri|b|r|Deitado, flexione os cotovelos levando a barra à testa e estenda sem abrir os cotovelos.|5||barbell|2|skull-crusher|s|kslb|
-ez-bar-lying-tricep-extension|Tríceps testa com barra W|tri|z|r||5||ez_bar|2|skull-crusher|s|kslb|
-db-skull-crusher|Tríceps testa com dois halteres|tri|h|r||5||dumbbell|2|skull-crusher|s|kslb|
-lying-tricep-extension|Tríceps testa com halteres|tri|h|r||5|ombros|dumbbell|2|skull-crusher|s|kslb|
-kettlebell-skull-crusher|Tríceps testa com kettlebell|tri|l|r||5||kettlebell|2|skull-crusher|s||
-handstand-hold|Parada de mãos isométrica|tri|c|t||5|antebraço, abdômen, serrátil||3|static-hold|s|k|m
-weighted-dips|Paralelas com peso|tri|c|r||6|ombros|dip_station|3|dips|s|kl|
-crow-pose|Postura do corvo|tri|c|t||5|abdômen, serrátil||3||s||m
-sit-ups|Abdominal completo (sit-up)|per|c|r||5|oblíquos||1|crunch|s|ksl|
-banded-standing-hip-adduction|Adução de quadril em pé com elástico|per|e|r||5||loop_band|1||s||
-kettlebell-goblet-lunge|Afundo goblet com kettlebell|per|l|r||6|glúteos, posteriores da coxa|kettlebell|1|lunge|s||
-trx-lunge|Afundo no TRX|per|z|r||6|glúteos, posteriores da coxa|suspension_trainer|1|lunge|s||
-kettlebell-reverse-lunge|Afundo para trás com kettlebell|per|l|r||6|glúteos, posteriores da coxa, oblíquos|kettlebell|1|lunge|s||
 bodyweight-reverse-lunge|Afundo para trás com peso corporal|per|c|r||5|posteriores da coxa||1|lunge|s|slk|
-banded-squat|Agachamento com elástico|per|e|r|Elástico acima dos joelhos; agache empurrando os joelhos levemente para fora.|6|glúteos, posteriores da coxa|loop_band|1|squat|s||
-db-squat|Agachamento com halteres|per|h|r||6|posteriores da coxa|dumbbell|1|squat|s||
-kettlebell-squat|Agachamento com kettlebell|per|l|r||6|glúteos|kettlebell|1|squat|s|kls|
-squat-pulse|Agachamento com pulsos|per|c|r||5|adutores, lombar, posteriores da coxa||1|squat|s|sl|
-smith-machine-front-squat|Agachamento frontal no Smith|per|m|r||6|lombar, glúteos, posteriores da coxa|smith_machine|1|squat|s||
-db-goblet-squat|Agachamento goblet com halter|per|h|r||6|adutores, posteriores da coxa, abdômen|dumbbell|1|squat|s|slk|
 goblet-squat|Agachamento goblet com kettlebell|per|l|r||6|posteriores da coxa|kettlebell|1|squat|s|slk|
-squat-hold|Agachamento isométrico|per|c|t||5|adutores, lombar, glúteos||1|squat|s|ls|m
 bodyweight-squat|Agachamento livre|per|c|r|Pés na largura dos ombros; leve o quadril para trás e desça com o peito aberto e joelhos alinhados aos pés.|6|lombar, glúteos, posteriores da coxa||1|squat|s|slk|
-stability-ball-wall-squat|Agachamento na parede com bola suíça|per|s|r||6|posteriores da coxa|stability_ball|1|squat|s||
-smith-machine-squat|Agachamento no Smith|per|m|r||6|lombar, glúteos, posteriores da coxa|smith_machine|1|squat|s||
-trx-squat|Agachamento no TRX|per|z|r||6|posteriores da coxa|suspension_trainer|1|squat|s||
-deep-squat-hold|Agachamento profundo isométrico|per|c|t||5|adutores, lombar, posteriores da coxa||1|squat|s|ls|m
-banded-good-morning|Bom-dia com elástico|per|e|r||6|lombar|loop_band|1|deadlift|s||
 leg-extension|Cadeira extensora|per|m|r|Estenda as pernas quase até alinhar, contraindo o quadríceps, e desça devagar.|5||leg_extension|1|leg-extension|s|lsk|
 seated-leg-curl|Cadeira flexora|per|m|r|Sentado, flexione os joelhos puxando o rolo para baixo e volte devagar.|5|panturrilhas|leg_curl|1|leg-curl|s||
 wall-sit|Cadeirinha na parede (isometria)|per|c|t|Costas na parede e coxas paralelas ao chão; sustente a posição.|5|posteriores da coxa||1|squat|s|lsk|m
-banded-terminal-knee-extension|Extensão terminal de joelho com elástico|per|e|r||5||loop_band|1||s||
 leg-curl|Flexora de pernas (máquina)|per|m|r|Flexione as pernas levando os calcanhares aos glúteos, sem tirar o quadril do apoio.|5|panturrilhas|leg_curl|1|leg-curl|s|lks|
-banded-standing-curl|Flexora em pé com elástico|per|e|r||5|panturrilhas|loop_band|1|leg-curl|s||
 leg-press|Leg press|per|m|r|Pés na plataforma na largura dos ombros; empurre sem travar os joelhos.|6|posteriores da coxa|leg_press|1|leg-press|s|lsk|
-wide-stance-leg-press|Leg press com pés afastados|per|m|r||6|glúteos, posteriores da coxa, quadríceps|leg_press|1|leg-press|s|lsk|
-close-stance-leg-press|Leg press com pés juntos|per|m|r||6|glúteos, posteriores da coxa|leg_press|1|leg-press|s|lsk|
-horizontal-leg-press|Leg press horizontal|per|m|r||6|posteriores da coxa|leg_press|1|leg-press|s|lsk|
-kettlebell-sumo-deadlift|Levantamento terra sumô com kettlebell|per|l|r||6|adutores, lombar, posteriores da coxa|kettlebell|1|deadlift|s||
-chair-pose|Postura da cadeira|per|c|t||5|ombros, lombar||1||s||m
-band-pull-through|Puxada entre as pernas com elástico|per|e|r||6|lombar|resistance_band|1|deadlift|s|ksl|
-ez-bar-romanian-deadlift|Stiff com barra W|per|z|r||6|lombar, antebraço, trapézio|ez_bar|1|deadlift|s||
-banded-romanian-deadlift|Stiff com elástico|per|e|r||6|lombar|loop_band|1|deadlift|s||
-smith-machine-rdl|Stiff no Smith|per|m|r||6|lombar, glúteos, trapézio|smith_machine|1||s||
-step-up-to-balance|Subida com equilíbrio (step-up)|per|c|r||5|panturrilhas, glúteos, flexores do quadril||1|step-up|s|slkb|
-six-inch-hold|Abdominal 15 cm (isométrico)|per|c|t||5|oblíquos, quadríceps, core||2|static-hold|s|ks|m
-side-lying-hip-adduction|Adução de quadril deitado de lado|per|c|r||3.5|||2|hip-adduction|s|lks|
-side-lying-hip-adduction-hold|Adução de quadril deitado de lado (isométrico)|per|c|t||3.5|||2|hip-adduction|s|lks|m
-crescent-lunge|Afundo alto (crescente)|per|c|t||5|lombar, flexores do quadril||2||s||m
-revolved-crescent-lunge|Afundo alto com torção|per|c|t||5|lombar, flexores do quadril||2||s||m
-barbell-lunge|Afundo com barra|per|b|r||6|lombar, glúteos, posteriores da coxa|barbell|2|lunge|s|k|
-kettlebell-lunge-press|Afundo com desenvolvimento e kettlebell|per|l|r||6|posteriores da coxa, abdômen, tríceps|kettlebell|2|lunge|s|lk|
 db-lunge|Afundo com halteres|per|h|r||6|posteriores da coxa|dumbbell|2|lunge|s|slk|
-kettlebell-rotational-lunge|Afundo com rotação e kettlebell|per|l|r||6|glúteos, posteriores da coxa, oblíquos|kettlebell|2|lunge|s|slk|
-side-lunge|Afundo lateral|per|c|r|Passo largo para o lado mantendo a outra perna estendida; leve o quadril para trás e volte.|5|glúteos, posteriores da coxa, flexores do quadril||2|lunge|s|slk|
 reverse-lunge|Afundo para trás|per|h|r|Dê um passo atrás e desça: mais gentil com os joelhos.|6|posteriores da coxa|dumbbell|2|lunge|s|slk|
-barbell-reverse-lunge|Afundo para trás com barra|per|b|r||6|lombar, glúteos, posteriores da coxa|barbell|2|lunge|s|k|
-kettlebell-offset-reverse-lunge-and-press|Afundo para trás com desenvolvimento e kettlebell|per|l|r||6|posteriores da coxa, oblíquos, tríceps|kettlebell|2|lunge|s|lk|
-smith-machine-reverse-lunge|Afundo para trás no Smith|per|m|r||6|glúteos, posteriores da coxa|smith_machine|2|lunge|s|ks|
 lunge|Afundo à frente|per|c|r|Passo largo à frente; desça até o joelho de trás quase tocar o chão e volte à posição inicial.|5|lombar, glúteos, posteriores da coxa||2|lunge|s|slk|
 bulgarian-split-squat|Agachamento búlgaro|per|h|r|Pé de trás apoiado no banco; desça o joelho de trás perto do chão com o tronco ereto. Troque de perna.|6|posteriores da coxa|dumbbell|2|squat|s|slb|
-kettlebell-bulgarian-split-squat|Agachamento búlgaro com kettlebell|per|l|r||6|glúteos, posteriores da coxa|kettlebell|2|squat|s||
-smith-machine-bulgarian-split|Agachamento búlgaro no Smith|per|m|r||6|posteriores da coxa|smith_machine|2|squat|s|lskb|
 squat|Agachamento com barra|per|b|r|Barra nas costas e abdômen firme; desça até as coxas ficarem paralelas ao chão.|6|lombar, posteriores da coxa|barbell|2|squat|s||
-heel-elevated-squat|Agachamento com barra e calcanhar elevado|per|b|r||6|adutores, lombar, posteriores da coxa|barbell|2|squat|s||
-pause-squat|Agachamento com pausa|per|b|r||6|lombar, glúteos, posteriores da coxa|barbell|2|squat|s|k|
-cossack-squat|Agachamento cossaco|per|c|r||6|adutores, posteriores da coxa||2||s||
-front-squat|Agachamento frontal|per|b|r|Barra apoiada na frente dos ombros, cotovelos altos; agache mantendo o tronco bem ereto.|6|lombar, posteriores da coxa|barbell|2|squat|s||
-dumbbell-front-squat|Agachamento frontal com halteres|per|h|r||6|lombar, posteriores da coxa, abdômen|dumbbell|2|squat|s|slk|
-one-arm-kettlebell-front-squat|Agachamento frontal unilateral com kettlebell|per|l|r||6|lombar, posteriores da coxa, oblíquos|kettlebell|2|squat|s|lsk|
 hack-squat|Agachamento hack|per|m|r|Costas apoiadas e pés na largura dos ombros; desça com controle e empurre sem travar os joelhos.|6|panturrilhas, posteriores da coxa|hack_squat|2|squat|s|ls|
-barbell-isometric-squat-hold|Agachamento isométrico com barra|per|b|t||6|lombar, posteriores da coxa|barbell|2|squat|s||m
-balance-dome-squat-hold|Agachamento isométrico no Bosu|per|s|t||6|panturrilhas, posteriores da coxa|bosu_ball|2|squat|s|kls|m
-box-squat|Agachamento na caixa|per|c|r||6|lombar, glúteos, posteriores da coxa||2|squat|s|k|
-barbell-box-squat|Agachamento na caixa com barra|per|b|r||6|adutores, lombar, posteriores da coxa|barbell|2|squat|s|b|
-balance-dome-squat|Agachamento no Bosu|per|s|r||6|panturrilhas, posteriores da coxa|bosu_ball|2|squat|s|sl|
-overhead-squat|Agachamento overhead|per|b|r||6|lombar, ombros, trapézio|barbell|2|squat|s||
-trx-pistol-squat|Agachamento pistol no TRX|per|z|r||6|glúteos, posteriores da coxa|suspension_trainer|2|squat|s||
-db-somersault-squat|Agachamento somersault com halter|per|h|r||6|posteriores da coxa, oblíquos|dumbbell|2||s||
-split-squat|Agachamento split (afundo estático)|per|c|r||6|glúteos, posteriores da coxa||2|lunge|s|slk|
-dumbbell-split-squat|Agachamento split com halteres|per|h|r||6|glúteos, posteriores da coxa|dumbbell|2|squat|s|slk|
-isometric-split-squat|Agachamento split isométrico|per|c|t||6|adutores, glúteos, posteriores da coxa||2|lunge|s|slk|m
-smith-machine-split-squat|Agachamento split no Smith|per|m|r||6|posteriores da coxa|smith_machine|2|squat|s|ks|
 sumo-squat|Agachamento sumô|per|b|r||6|lombar, glúteos, posteriores da coxa|barbell|2|squat|s||
-single-leg-box-squat|Agachamento unilateral na caixa|per|x|r||6|adutores, glúteos, posteriores da coxa|plyo_box|2|squat|s|ls|
-wall-ball|Arremesso na parede (wall ball)|per|z|r||6|ombros, abdômen, tríceps|wall_ball|2||s||m
-good-morning|Bom dia (good morning)|per|b|r|Barra nas costas e joelhos levemente flexionados; incline o tronco com a coluna reta e volte.|6||barbell|2|deadlift|s|sk|
-downward-dog-to-knee-drive|Cachorro com joelho ao cotovelo|per|c|r||5|ombros, glúteos, serrátil||2||s||
-downward-dog-knee-tuck|Cachorro olhando para baixo com joelho ao peito|per|c|r||5|ombros, serrátil, core||2||s||
-hip-adduction|Cadeira adutora|per|m|r||5||hip_adduction_machine|2|hip-adduction|s|lks|
-sandbag-carry|Caminhada com saco de areia|per|z|t||5.5|bíceps, lombar, abdômen|sandbag|2||s||m
-clean|Clean (arremesso)|per|b|r||8|ombros, lombar, posteriores da coxa|barbell|2|clean|o||
-clean-and-jerk|Clean and jerk|per|b|r||8|lombar, trapézio, tríceps|barbell|2|clean|o||
-dumbbell-clean-and-press|Clean and press com halteres|per|h|r||8|lombar, trapézio, tríceps|dumbbell|2|clean|o||
-bench-hollow-hold|Corpo oco no banco (isométrico)|per|n|t||6|oblíquos, quadríceps, core|flat_bench|2|static-hold|s|ksb|m
-double-kettlebell-dead-clean|Dead clean com dois kettlebells|per|l|r||8|lombar, antebraço, quadríceps|kettlebell|2|clean|o||
-captains-chair-leg-raise|Elevação de pernas na cadeira romana|per|c|r||5|oblíquos, core||2||s||
-bent-knee-copenhagen-raises|Elevação em prancha Copenhague com joelho flexionado|per|n|r||6|glúteos, lombar, core|flat_bench|2|plank|s|lb|
-sled-push|Empurrar trenó|per|z|r||6|posteriores da coxa, abdômen, tríceps|sled|2||s|k|m
-single-leg-extension|Extensora unilateral|per|m|r||5||leg_extension|2|leg-extension|s|lsk|
-trx-hamstring-curl|Flexora de posterior no TRX|per|z|r||5|panturrilhas, glúteos|suspension_trainer|2|leg-curl|s||
-ball-leg-curl|Flexão de posterior na bola suíça|per|s|r||5|panturrilhas, glúteos|stability_ball|2|leg-curl|s||
-warrior-one|Guerreiro I|per|c|t||5|ombros, lombar||2||s||m
-warrior-two|Guerreiro II|per|c|t||5|adutores, ombros||2||s||m
-warrior-three|Guerreiro III|per|c|t||5|lombar, glúteos||2||s||m
-hang-clean|Hang clean|per|b|r||8|ombros, lombar, posteriores da coxa|barbell|2|clean|o||
-hang-power-clean|Hang power clean|per|b|r||8|lombar, posteriores da coxa|barbell|2|clean|o||
-hang-snatch|Hang snatch|per|b|r||8|ombros, lombar, posteriores da coxa|barbell|2|snatch|o||
-hanging-tuck-hold|Joelhos ao peito suspenso (isométrico)|per|p|t||6|antebraço, dorsais, oblíquos|pull_up_bar|2|static-hold|s|k|m
-single-leg-press|Leg press unilateral|per|m|r||6|posteriores da coxa|leg_press|2|leg-press|s|lsk|
-double-db-kickstand-deadlift|Levantamento terra kickstand com dois halteres|per|h|r||6|adutores, lombar|dumbbell|2|deadlift|s||
-db-kickstand-deadlift|Levantamento terra kickstand com halter|per|h|r||6|adutores, lombar|dumbbell|2|deadlift|s||
-kettlebell-kickstand-deadlift|Levantamento terra kickstand com kettlebell|per|l|r||6|adutores, lombar|kettlebell|2|deadlift|s||
-kettlebell-single-leg-deadlift|Levantamento terra unilateral com kettlebell|per|l|r||6|lombar, glúteos|kettlebell|2|deadlift|s|sk|
-single-leg-lying-leg-curl|Mesa flexora unilateral|per|m|r||5|panturrilhas|leg_curl|2|leg-curl|s|lks|
-kettlebell-windmills|Moinho de vento com kettlebell|per|l|r||5|lombar, glúteos, posteriores da coxa|kettlebell|2|turkish-get-up|s|lsk|
-reverse-nordic-curl|Nórdico reverso|per|c|r||3.5|flexores do quadril, abdômen||2|leg-extension|s|lsk|
 walking-lunge|Passada (afundo caminhando)|per|c|r||5|glúteos, posteriores da coxa||2|lunge|s|slk|
-revolved-chair-pose|Postura da cadeira com torção|per|c|t||5|lombar, glúteos||2||s||m
-eagle-pose|Postura da águia|per|c|t||5|ombros, trapézio||2||s||m
-tree-pose|Postura da árvore|per|c|t||5|lombar, panturrilhas||2||s||m
-boat-pose|Postura do barco|per|c|t||5|lombar, quadríceps||2||s||m
-plank-knee-tuck|Prancha com joelho ao peito|per|c|r||5|ombros, oblíquos, serrátil||2|plank|s|k|
-toes-to-bar|Pés na barra (toes to bar)|per|p|r||6|antebraço, dorsais, oblíquos|pull_up_bar|2||s||
-kettlebell-sumo-high-pull|Remada alta sumô com kettlebell|per|l|r||6|glúteos, posteriores da coxa, ombros|kettlebell|2||s||
-snatch|Snatch (arranco)|per|b|r||8|lombar, posteriores da coxa, ombros|barbell|2|snatch|o||
-split-jerk|Split jerk|per|b|r||8|glúteos, trapézio, tríceps|barbell|2|jerk|o||
-double-kettlebell-split-jerk|Split jerk com dois kettlebells|per|l|r||8|glúteos, trapézio, tríceps|kettlebell|2|jerk|o||
 stiff-leg-deadlift|Stiff com barra (pernas estendidas)|per|b|r||6|lombar, trapézio|barbell|2|deadlift|s|ks|
-dumbbell-romanian-deadlift|Stiff com halteres|per|h|r||6|lombar, antebraço|dumbbell|2|deadlift|s|ks|
-single-leg-rdl-hold|Stiff unilateral (isométrico)|per|c|t||5|adutores, lombar, glúteos||2|deadlift|s|ks|m
-single-leg-romanian-deadlift|Stiff unilateral com halter|per|h|r||6|lombar, glúteos|dumbbell|2|deadlift|s|ks|
-db-step-up-to-balance|Subida com equilíbrio e halteres|per|h|r||6|antebraço, panturrilhas, glúteos|dumbbell|2|step-up|s|slkb|
-kb-step-up-to-balance|Subida com equilíbrio e kettlebell|per|l|r||6|antebraço, panturrilhas, glúteos|kettlebell|2|step-up|s|slkb|
-balance-dome-step-up|Subida no Bosu (step-up)|per|s|r||6|panturrilhas, glúteos, posteriores da coxa|bosu_ball|2|step-up|s|kls|
 step-ups|Subida no banco (step-up)|per|c|r||5|panturrilhas, glúteos, posteriores da coxa||2|step-up|s|slkb|
-kettlebell-swing-clean|Swing clean com kettlebell|per|l|r||8|ombros, lombar, trapézio|kettlebell|2|clean|o||
-double-kettlebell-swing-snatch|Swing snatch com dois kettlebells|per|l|r||8|ombros, lombar, antebraço|kettlebell|2|snatch|o||
-one-arm-dumbbell-swing|Swing unilateral com halter|per|h|r||8|lombar, antebraço, ombros|dumbbell|2|kettlebell-swing|s||
-one-arm-kettlebell-swing|Swing unilateral com kettlebell|per|l|r||8|ombros, lombar, oblíquos|kettlebell|2|kettlebell-swing|s|sk|
-scissor-kicks|Tesoura (abdominal)|per|c|r||5|oblíquos, core||2|leg-raise|s|ksl|
-thruster|Thruster|per|b|r||6|glúteos, trapézio, tríceps|barbell|2|overhead-press|s|k|
-v-sit|V-sit (isométrico)|per|c|t||5|oblíquos, quadríceps||2|static-hold|s|ksl|m
-extended-side-angle|Ângulo lateral estendido|per|c|t||5|adutores, glúteos||2||s||m
-zercher-squat|Agachamento Zercher|per|b|r||6|bíceps, lombar, posteriores da coxa|barbell|3|squat|s||
-barbell-zercher-squat-hold|Agachamento Zercher isométrico|per|b|t||6|bíceps, lombar, posteriores da coxa|barbell|3|squat|s||m
-barbell-bulgarian-split-squat|Agachamento búlgaro com barra|per|b|r||6|adutores, lombar, glúteos|barbell|3|squat|s|b|
-pistol-squat|Agachamento pistol|per|c|r|Agachamento em uma perna só, com a outra estendida à frente. Use apoio se precisar.|6|glúteos, posteriores da coxa, flexores do quadril||3|squat|s||
-dumbbell-pistol-squat|Agachamento pistol com halter|per|h|r||6|glúteos, posteriores da coxa|dumbbell|3|squat|s||
-kettlebell-pistol-squat|Agachamento pistol com kettlebell|per|l|r||6|glúteos, posteriores da coxa, abdômen|kettlebell|3|squat|s|ls|
-shrimp-squat|Agachamento shrimp|per|c|r||6|lombar, panturrilhas, glúteos||3|squat|s|ls|
-sissy-squat|Agachamento sissy|per|c|r||6|flexores do quadril, abdômen||3|squat|s|ls|
-double-kettlebell-clean|Clean com dois kettlebells|per|l|r||8|ombros, lombar, antebraço|kettlebell|3||s||
-copenhagen-plank-raises|Elevação na prancha Copenhague|per|n|r||6|glúteos, lombar, core|flat_bench|3|plank|s|lb|
-nordic-hamstring-curl|Flexão nórdica de posterior|per|m|r||5|panturrilhas, glúteos|glute_ham_developer|3|leg-curl|s|lks|
-double-kettlebell-jerk|Jerk com dois kettlebells|per|l|r||8|glúteos, trapézio, tríceps|kettlebell|3||s||
-hanging-l-sit|L-sit na barra|per|p|t||6|antebraço, dorsais, quadríceps|pull_up_bar|3|static-hold|s|k|m
-ring-l-sit|L-sit nas argolas|per|z|t||6|ombros, dorsais, quadríceps|rings|3|static-hold|s|k|m
-dancer-pose|Postura do dançarino|per|c|t||5|lombar, flexores do quadril||3||s||m
-one-arm-single-leg-dumbbell-romanian-deadlift|Stiff unilateral com halter (uma perna)|per|h|r||6|lombar, antebraço, glúteos|dumbbell|3|deadlift|s||
-one-arm-single-leg-kettlebell-romanian-deadlift|Stiff unilateral com kettlebell (uma perna)|per|l|r||6|lombar, antebraço, glúteos|kettlebell|3|deadlift|s||
-side-lying-hip-abduction|Abdução de quadril deitado de lado|glu|c|r||3.5|||1|hip-abduction|s|ksl|
-side-lying-hip-abduction-hold|Abdução de quadril deitado de lado (isométrico)|glu|c|t||3.5|||1|hip-abduction|s|ksl|m
-standing-hip-abduction|Abdução de quadril em pé|glu|c|r||3.5|glúteos, lombar||1|hip-abduction|s|kls|
-banded-standing-hip-abduction|Abdução de quadril em pé com elástico|glu|e|r||5|glúteos|loop_band|1|hip-abduction|s||
-banded-seated-hip-abduction|Abdução de quadril sentado com elástico|glu|e|r||5|glúteos|loop_band|1|hip-abduction|s||
-db-sumo-squat|Agachamento sumô com halter|glu|h|r||6|adutores, glúteos, posteriores da coxa|dumbbell|1|squat|s|kls|
 hip-abduction|Cadeira abdutora|glu|m|r||5|abdutores|hip_abduction_machine|1|hip-abduction|s|ksl|
 banded-lateral-walk|Caminhada lateral com elástico|glu|e|r|Elástico nas pernas e joelhos levemente flexionados; passos laterais sem juntar os pés.|6|glúteos, quadríceps|loop_band|1||s||
-banded-sumo-walk|Caminhada sumô com elástico|glu|e|r||6|quadríceps|loop_band|1|hip-abduction|s||
 glute-kickback|Coice de glúteo|glu|c|r|De quatro, estenda uma perna para trás e para cima contraindo o glúteo.|3.5|lombar, glúteos, posteriores da coxa||1||s||
-glute-kickback-hold|Coice de glúteo isométrico|glu|c|t||3.5|lombar, glúteos, posteriores da coxa||1||s||m
-banded-clamshell|Concha com elástico|glu|e|r||5|glúteos|loop_band|1|hip-abduction|s||
-banded-kneeling-hip-thrust|Elevação de quadril ajoelhado com elástico|glu|e|r||6|posteriores da coxa|loop_band|1|hip-thrust|s||
-kettlebell-hip-thrust|Elevação de quadril com kettlebell|glu|l|r||6|posteriores da coxa, quadríceps|kettlebell|1|hip-thrust|s|b|
-plate-loaded-glute-drive|Elevação de quadril na máquina com carga|glu|m|r||6|glúteos, posteriores da coxa, quadríceps|hip_thrust_machine|1|hip-thrust|s|ksl|
-banded-hip-thrust|Elevação pélvica com elástico|glu|e|r||6|glúteos, posteriores da coxa|loop_band|1|hip-thrust|s|b|
 dumbbell-hip-thrust|Elevação pélvica com halter|glu|h|r||6|posteriores da coxa, quadríceps|dumbbell|1|hip-thrust|s|b|
-smith-machine-hip-thrust|Elevação pélvica no Smith|glu|m|r||6|posteriores da coxa|smith_machine|1|hip-thrust|s|lksb|
 fire-hydrant|Fire hydrant (abdução de quadril)|glu|c|r|De quatro, eleve o joelho para o lado sem girar o tronco.|3.5|glúteos, core||1|hip-abduction|s|l|
-banded-fire-hydrant|Fire hydrant com elástico|glu|e|r||5|glúteos|loop_band|1|hip-abduction|s||
-high-foot-leg-press|Leg press com pés altos|glu|m|r||6|posteriores da coxa, quadríceps|leg_press|1|leg-press|s|lsk|
 glute-bridge|Ponte de glúteos|glu|c|r|Deitado, pés no chão; suba o quadril contraindo os glúteos e desça devagar.|3.5|posteriores da coxa||1|hip-thrust|s|ksl|
-banded-glute-bridge|Ponte de glúteos com elástico|glu|e|r|Elástico acima dos joelhos; suba o quadril abrindo levemente os joelhos.|6|glúteos, posteriores da coxa|loop_band|1|hip-thrust|s||
-glute-bridge-hold|Ponte de glúteos isométrica|glu|c|t||3.5|posteriores da coxa||1|hip-thrust|s|ksl|m
-stability-ball-hip-bridge|Ponte de glúteos na bola suíça|glu|s|r||5|posteriores da coxa, abdômen|stability_ball|1||s|l|
 cable-kickback|Coice de glúteo no cabo|glu|k|r||5|posteriores da coxa|cable|2||s||
 clamshells|Concha (clamshell)|glu|c|r|Deitado de lado com os joelhos dobrados, abra o joelho de cima mantendo os pés unidos.|5|glúteos||2|hip-abduction|s|ksl|
-clamshells-hold|Concha isométrica (clamshell)|glu|c|t||5|glúteos||2|hip-abduction|s|ksl|m
-single-leg-hip-thrust|Elevação de quadril unilateral|glu|n|r||6|glúteos, posteriores da coxa, quadríceps|flat_bench|2|hip-thrust|s|lksb|
-single-leg-hip-thrust-hold|Elevação de quadril unilateral (isométrico)|glu|n|t||6|glúteos, posteriores da coxa, quadríceps|flat_bench|2|hip-thrust|s|lksb|m
 hip-thrust|Hip thrust com barra|glu|b|r|Costas apoiadas no banco; empurre o quadril até alinhar com os joelhos.|6|posteriores da coxa|barbell|2|hip-thrust|s|lksb|
-barbell-glute-bridge|Ponte de glúteos com barra|glu|b|r||6|posteriores da coxa|barbell|2|hip-thrust|s|lks|
-balance-dome-glute-bridge|Ponte de glúteos no Bosu|glu|s|r||6|glúteos, posteriores da coxa, core|bosu_ball|2|hip-thrust|s|lks|
-single-leg-glute-bridge-hold|Ponte de glúteos unilateral (isométrico)|glu|c|t||5|lombar, posteriores da coxa||2|hip-thrust|s||m
 single-leg-glute-bridge|Ponte unilateral|glu|c|r|Uma perna estendida; suba o quadril só com a outra, mantendo-o nivelado.|5|lombar, posteriores da coxa||2|hip-thrust|s||
-cable-pull-through|Pull-through no cabo|glu|k|r||6|lombar|cable|2|deadlift|s|ksl|
-reverse-tabletop-hip-pulses|Pulsos de quadril na mesa reversa|glu|c|r||5|lombar, posteriores da coxa||2|plank|s||
 romanian-deadlift|Stiff (levantamento romeno)|glu|b|r|Joelhos levemente flexionados; leve o quadril para trás com a coluna reta até sentir a parte de trás das coxas.|6|lombar|barbell|2|deadlift|s|ks|
-kettlebell-swing|Swing com kettlebell|glu|l|r|Balanço com impulso do quadril e braços relaxados: a força vem dos glúteos, não dos braços.|8|lombar, quadríceps|kettlebell|2|kettlebell-swing|s|sk|
-heel-to-toe-walk|Caminhada calcanhar-ponta (equilíbrio)|pan|c|r||2.5|panturrilhas, quadríceps, core||1||s|kl|m
-tandem-stance|Equilíbrio em linha (postura tandem)|pan|c|t||5|glúteos, tibial||1|static-hold|s|kls|m
-balance-dome-stand|Equilíbrio em pé no Bosu|pan|s|t||6|glúteos, tibial|bosu_ball|1|static-hold|s|kls|m
-supported-single-leg-stand|Equilíbrio em uma perna com apoio|pan|c|t||5|flexores do quadril, panturrilhas, tibial||1|static-hold|s|kls|m
-plate-loaded-donkey-calf-raise|Panturrilha burro com carga|pan|m|r||5|panturrilhas|donkey_calf_raise_machine|1|calf-raise|s|ks|
 bodyweight-calf-raise|Panturrilha em pé (peso corporal)|pan|c|r|Em pé, suba na ponta dos pés o máximo possível, segure e desça devagar. Segure um halter para ter mais carga.|3.5|panturrilhas||1|calf-raise|s|ksl|
 standing-calf-raise|Panturrilha em pé com carga ou máquina|pan|m|r|Suba na ponta dos pés o máximo possível, segure e desça alongando.|5|panturrilhas|standing_calf_raise_machine|1|calf-raise|s|ksl|
-calf-raise-hold|Panturrilha isométrica (em pé)|pan|c|t||3.5|panturrilhas||1|calf-raise|s|ksl|m
 machine-calf-raise|Panturrilha na máquina|pan|m|r||5||standing_calf_raise_machine|1|calf-raise|s|ksl|
-smith-machine-calf-raise|Panturrilha no Smith|pan|m|r||5|panturrilhas|smith_machine|1|calf-raise|s|ksl|
 seated-calf-raise|Panturrilha sentado|pan|m|r|Joelhos a 90°; eleve os calcanhares contraindo e desça devagar.|5|panturrilhas|seated_calf_raise_machine|1|calf-raise|s|ksl|
 single-leg-calf-raise|Panturrilha unilateral|pan|c|r|Em uma perna, suba na ponta do pé e desça alongando; apoie a mão para manter o equilíbrio.|3.5|panturrilhas||1|calf-raise|s||
-kettlebell-tibialis-raise|Elevação de tibial com kettlebell|pan|l|r||5||kettlebell|2|calf-raise|s|kslb|
-donkey-calf-raise|Panturrilha burro (donkey)|pan|c|r||3.5|panturrilhas||2|calf-raise|s||
-barbell-calf-raise|Panturrilha em pé com barra|pan|b|r||5|panturrilhas|barbell|2|calf-raise|s|ksl|
 dumbbell-calf-raise|Panturrilha em pé com halteres|pan|h|r||5|antebraço|dumbbell|2|calf-raise|s|ksl|
-hack-squat-calf-raise|Panturrilha no hack squat|pan|m|r||5||hack_squat|2|calf-raise|s|ksl|
-balance-dome-single-leg-stand|Equilíbrio em uma perna no Bosu|pan|s|t||6|glúteos, flexores do quadril, tibial|bosu_ball|3|static-hold|s|kls|m
 bicycle-crunch|Abdominal bicicleta|abd|c|r|Deitado, mãos atrás da cabeça; leve o cotovelo ao joelho oposto, alternando em ritmo controlado.|5|flexores do quadril||1|crunch|s|ksl|
 crunches|Abdominal crunch|abd|c|r|Mãos atrás da cabeça sem puxar o pescoço; suba só as escápulas contraindo o abdômen.|3.5|oblíquos||1|crunch|s|ksl|
-cross-body-crunch|Abdominal cruzado|abd|c|r||3.5|abdômen||1||s||
 machine-seated-crunch|Abdominal sentado na máquina|abd|m|r||5|oblíquos, core|ab_crunch_machine|1|crunch|s|lks|
-medicine-ball-side-throw|Arremesso lateral com medicine ball|abd|z|r||6|ombros, glúteos, peito|medicine_ball|1|ball-slam|s||
-medicine-ball-slam|Arremesso no chão com medicine ball|abd|z|r||6|glúteos, dorsais, oblíquos|slam_ball|1|ball-slam|s||
 bird-dog|Bird dog (quatro apoios)|abd|c|r|De quatro, estenda o braço e a perna opostos mantendo o tronco estável. Alterne os lados.|5|glúteos||1|back-extension|s|lks|
-suitcase-carry|Caminhada da maleta|abd|l|t||5.5|lombar, glúteos, quadríceps|kettlebell|1||s||m
 dead-bug|Dead bug|abd|c|r|Costas coladas no chão; estenda braço e perna opostos alternando, sem arquear a lombar.|5|flexores do quadril||1|crunch|s|lks|
-dead-bug-hold|Dead bug isométrico|abd|c|t||5|flexores do quadril||1|crunch|s|lks|m
 hanging-knee-raise|Elevação de joelhos na barra|abd|p|r||6|antebraço, oblíquos|pull_up_bar|1||s||
-captains-chair-knee-raise|Elevação de joelhos na cadeira romana|abd|c|r||5|oblíquos, core||1||s||
 lying-leg-raise|Elevação de pernas deitado|abd|c|r||5|oblíquos, core||1||s||
-bench-leg-pull-in|Encolhimento de pernas no banco|abd|c|r||3.5|flexores do quadril, oblíquos||1||s|b|
-dumbbell-side-bend|Flexão lateral com halter|abd|h|r||5|lombar, core|dumbbell|1||s||
 russian-twist|Giro russo|abd|c|r|Sentado com o tronco inclinado e pés elevados; gire o tronco de um lado ao outro.|3.5|flexores do quadril||1|crunch|s|ksl|
 plank|Prancha|abd|c|t|Cotovelos sob os ombros, corpo reto da cabeça aos calcanhares; contraia abdômen e glúteos.|3.5|lombar||1|plank|s|lks|m
-high-plank|Prancha alta|abd|c|t||5|lombar, oblíquos||1|plank|s|lks|m
-bear-plank-hold|Prancha do urso|abd|c|t||5|ombros, oblíquos, quadríceps||1|plank|s|lks|m
-incline-plank-hold|Prancha inclinada (isométrico)|abd|n|t||6|ombros, oblíquos, serrátil|flat_bench|1|plank|s|lksb|m
 side-plank|Prancha lateral|abd|c|t|Apoie o antebraço e os pés com o quadril elevado, corpo em linha reta. Troque de lado na metade do tempo.|3.5|glúteos, abdômen||1|plank|s|lks|m
-jackknife-sit-up|Abdominal canivete|abd|c|r||5|flexores do quadril, oblíquos||2||s||
-decline-crunch|Abdominal declinado|abd|c|r||3.5|flexores do quadril, oblíquos||2|crunch|s|kslb|
-v-ups|Abdominal em V|abd|c|r|Deitado, eleve o tronco e as pernas ao mesmo tempo, tocando os pés em V.|5|oblíquos, core||2|leg-raise|s|ksl|
 reverse-crunches|Abdominal infra (reverso)|abd|c|r|Deitado, traga os joelhos ao peito elevando o quadril do chão.|3.5|flexores do quadril, oblíquos, core||2|crunch|s|lks|
-weighted-wall-crunch|Abdominal na parede com peso|abd|d|r||5|oblíquos|plates|2|crunch|s|lks|
-balance-dome-crunch|Abdominal no Bosu|abd|s|r||5|oblíquos, core|bosu_ball|2|crunch|s|ks|
 cable-crunch|Abdominal no cabo|abd|k|r|Ajoelhado, flexione o tronco levando os cotovelos aos joelhos.|5|oblíquos, core|cable|2|crunch|s|lks|
-downward-dog-to-plank|Cachorro olhando para baixo para prancha|abd|c|r||5|posteriores da coxa, serrátil, trapézio||2||s||
-cocoons|Cocoons (abdominal encolhendo)|abd|c|r||5|flexores do quadril, oblíquos||2||s||
-hanging-leg-raise|Elevação de pernas na barra|abd|p|r|Pendurado na barra, eleve as pernas controlando o balanço e desça devagar.|5|oblíquos|pull_up_bar|2|leg-raise|s|lks|
-kettlebell-russian-twist|Giro russo com kettlebell|abd|l|r||6|flexores do quadril, abdômen|kettlebell|2|crunch|s|ks|
-stability-ball-knee-tuck|Joelhos ao peito na bola suíça|abd|s|r||6|ombros, flexores do quadril, oblíquos|stability_ball|2||s||
-kettlebell-turkish-get-ups|Levantamento turco com kettlebell|abd|l|r||6|oblíquos, quadríceps, tríceps|kettlebell|2|turkish-get-up|s|lsk|
-supine-windshield-wipers|Limpador de para-brisa deitado|abd|c|r||5|flexores do quadril, core||2||s||
-dumbbell-windmill|Moinho de vento com halter|abd|h|r||5|ombros, glúteos, posteriores da coxa|dumbbell|2||s||
-banded-pallof-press|Pallof press com elástico|abd|e|r||6|ombros, lombar, glúteos|resistance_band|2||s|lks|
-cable-pallof-press|Pallof press no cabo|abd|k|r|De lado para o cabo, empurre as mãos à frente sem deixar o tronco girar.|3.5|ombros, lombar, glúteos|cable|2||s|lks|
 flutter-kicks|Pernas alternadas|abd|c|t|Deitado, pernas estendidas e elevadas; batidas curtas e alternadas.|5|core||2|leg-raise|s|ksl|
-pilates-kneeling-side-kick|Pilates: chute lateral ajoelhado|abd|c|r||5|abdutores, glúteos||2||s||
-pilates-side-bend|Pilates: flexão lateral|abd|c|r||5|ombros, core||2||s||
-pilates-leg-pull-front|Pilates: prancha com elevação de perna|abd|c|r||5|ombros, lombar, core||2||s||
-hollow-body-hold|Posição hollow (isometria)|abd|c|t|Deitado, lombar colada no chão; eleve braços e pernas e segure.|5|flexores do quadril, oblíquos, core||2|static-hold|s||m
-bench-decline-plank-hold|Prancha declinada no banco (isométrico)|abd|c|t||5|ombros, oblíquos, serrátil||2|plank|s|klb|m
-side-plank-leg-lift|Prancha lateral com elevação de perna|abd|c|r||5|glúteos, abdômen, core||2|plank|s|kls|
-side-plank-leg-lift-hold|Prancha lateral com perna elevada (isométrico)|abd|c|t||5|glúteos, abdômen, core||2|plank|s|kls|m
-trx-side-plank|Prancha lateral no TRX|abd|z|t||6|glúteos, ombros|suspension_trainer|2|plank|s|lks|m
-balance-dome-plank|Prancha no Bosu|abd|s|t||6|ombros, oblíquos, serrátil|bosu_ball|2|plank|s|lks|m
-trx-plank|Prancha no TRX|abd|z|t||6|ombros, oblíquos|suspension_trainer|2|plank|s|lks|m
-ab-wheel-rollout|Roda abdominal|abd|z|r||6|ombros, dorsais, oblíquos|ab_wheel|2||s||
-barbell-ab-rollout|Roda abdominal com barra|abd|b|r||6|dorsais, oblíquos, core|barbell|2||s|l|
-heel-touches|Toque nos calcanhares|abd|c|r|Deitado com os joelhos dobrados; incline o tronco tocando cada calcanhar.|5|||2|crunch|s|ksl|
-dragon-flag|Dragon flag|abd|c|r||5|lombar, flexores do quadril, oblíquos||3|crunch|s|ksl|
-l-sit|L-sit isométrico|abd|c|t||6|dorsais, quadríceps, tríceps|dip_station|3|static-hold|s|ksl|m
-ball-pike|Pike com bola suíça|abd|s|r||6|ombros, flexores do quadril, serrátil|stability_ball|3||s||
-hanging-pike|Pike suspenso na barra|abd|p|r||4.5|antebraço, flexores do quadril, dorsais|pull_up_bar|3||s||
-pilates-roll-over|Pilates: rolamento sobre a cabeça|abd|c|r||5|lombar, flexores do quadril||3||s||
-half-moon-pose|Postura da meia-lua|abd|c|t||5|lombar, quadríceps||3||s||m
-copenhagen-plank|Prancha Copenhague|abd|n|t||6|glúteos, lombar, core|flat_bench|3|plank|s|lb|m
-single-arm-plank|Prancha com um braço|abd|c|t||5|ombros, glúteos, serrátil||3|plank|s|lk|m
-ring-plank|Prancha nas argolas|abd|z|t||6|ombros, oblíquos, peito|rings|3|plank|s|lk|m
-barbell-zercher-hold|Sustentação Zercher com barra|abd|b|t||6|bíceps, lombar, oblíquos|barbell|3|squat|s|ks|m
 dumbbell-farmers-walk|Caminhada do fazendeiro|ant|h|t|Segure um peso em cada mão e caminhe com a postura ereta e o abdômen firme.|5.5|glúteos, oblíquos, quadríceps|dumbbell|1||s||m
-db-reverse-wrist-curl|Extensão de punho|ant|h|r||5||dumbbell|1||s||
 wrist-curl|Rosca de punho|ant|h|r||5|antebraço|dumbbell|1||s||
-barbell-wrist-curl|Rosca de punho com barra|ant|b|r||5||barbell|1||s||
-ez-bar-wrist-curl|Rosca de punho com barra W|ant|z|r||5||ez_bar|1||s||
-dumbbell-wrist-curl|Rosca de punho com halter|ant|h|r||5|antebraço|dumbbell|1||s||
-kettlebell-wrist-curl|Rosca de punho com kettlebell|ant|l|r||5||kettlebell|1||s||
-kettlebell-reverse-wrist-curl|Rosca de punho inversa com kettlebell|ant|l|r||5||kettlebell|1||s||
-reverse-curl|Rosca inversa|ant|b|r||5|bíceps|barbell|1|bicep-curl|s|ksl|
 dead-hang|Suspensão na barra|ant|p|t|Pendure-se na barra com os braços estendidos e segure: bom para a pegada e os ombros.|4.5|dorsais, abdômen, trapézio|pull_up_bar|1|static-hold|s|ksl|m
-plate-pinch|Pinça com anilhas|ant|d|t||5|trapézio|plates|2||s||
-wrist-roller|Rolo de punho (wrist roller)|ant|z|r||6|ombros|wrist_roller|2|wrist-curl|s|ksl|
-cable-wrist-curl|Rosca de punho no cabo|ant|k|r||5||cable|2|wrist-curl|s|ksl|
-ring-dead-hang|Suspensão nas argolas|ant|z|t||4.5|dorsais, abdômen, trapézio|rings|2|static-hold|s|ksl|m
 jump-squat|Agachamento com salto|car|c|t|Agache e salte explodindo para cima; aterrisse já flexionando os joelhos.|7|panturrilhas, posteriores da coxa||1|squat|p||
 cycling|Bicicleta|car|a|t|Cadência constante; ajuste a resistência para manter o ritmo.|8|panturrilhas, glúteos, posteriores da coxa|bicycle|1||c|kl|m
 stationary-bike|Bicicleta ergométrica|car|a|t||8|panturrilhas, glúteos, posteriores da coxa|stationary_bike|1||c|kl|m
-heel-flicks|Calcanhar ao glúteo (corrida parada)|car|c|t||8|panturrilhas, glúteos, flexores do quadril||1||c||m
 walking|Caminhada|car|c|t|Caminhada em ritmo firme, passadas naturais e braços soltos.|3.5|glúteos, posteriores da coxa, flexores do quadril||1||c|kl|m
-bear-crawl|Caminhada do urso|car|c|t|De quatro com os joelhos suspensos, avance mão e pé opostos mantendo o quadril baixo.|5|oblíquos, quadríceps, tríceps||1||s||
 incline-treadmill-walk|Caminhada inclinada na esteira|car|a|t|Esteira inclinada, passos firmes sem se apoiar nas barras: trabalha glúteos e panturrilhas.|8|panturrilhas, posteriores da coxa|treadmill|1||c|kl|m
 running|Corrida|car|c|t|Ritmo constante e confortável; mantenha a postura ereta e os ombros relaxados.|8|glúteos, posteriores da coxa, flexores do quadril||1||c||m
 treadmill-running|Corrida na esteira|car|a|t||8|glúteos, posteriores da coxa, flexores do quadril|treadmill|1||c||m
@@ -3446,103 +2955,30 @@ jumping-jacks|Polichinelo|car|c|t|Salte abrindo braços e pernas em X e volte ju
 jump-rope|Pular corda|car|o|t|Saltos curtos, só os punhos giram a corda; aterrisse na ponta dos pés.|11.8|antebraço, quadríceps|jump_rope|1||c||m
 rowing-machine|Remo (ergômetro)|car|a|t|Empurre com as pernas, depois incline o tronco e puxe com os braços; volte na ordem inversa.|8|bíceps, lombar, glúteos|rower|1||c||
 stair-climber|Simulador de escada|car|a|t||8|panturrilhas, glúteos, posteriores da coxa|stair_climber|1||c||m
-plyo-lunge|Afundo com salto (pliométrico)|car|c|r||7|glúteos, posteriores da coxa||2|lunge|p||
-air-bike|Assault bike|car|a|t|Pedale e empurre/puxe as alavancas ao mesmo tempo, em esforço forte e curto.|8|glúteos, dorsais, peito|air_bike|2|cardio|c|lsk|m
-battle-rope-double-slam|Batida dupla com corda naval|car|z|t||10.3|antebraço, glúteos, oblíquos|battle_rope|2||c||
 burpees|Burpee|car|c|t|Agache, apoie as mãos, estenda os pés para trás, volte e salte esticando os braços; aterrisse suave.|8|ombros, abdômen, tríceps||2||c||m
-battle-ropes|Corda naval (battle ropes)|car|z|t||10.3|antebraço, quadríceps, abdômen|battle_rope|2||c||m
-plyo-push-up|Flexão pliométrica|car|c|r||7|ombros||2|push-up|p||
-box-jump|Salto na caixa|car|x|r||7|panturrilhas, posteriores da coxa|plyo_box|2||p||
-ski-erg|SkiErg|car|a|t||8|glúteos, posteriores da coxa, quadríceps|ski_erg|2|cardio|c||
 low-lunge|Afundo baixo (alongamento)|alo|c|t||5|lombar, glúteos||1||a||m
-low-lunge-to-half-split|Afundo baixo para meio espacate|alo|c|t||5|panturrilhas, flexores do quadril||1||a||
-thread-the-needle-flow|Agulha em fluxo (thread the needle)|alo|c|t||5|lombar, ombros||1||a||
-thread-the-needle|Alongamento agulha (thread the needle)|alo|c|t||5|lombar, oblíquos||1||a||m
 butterfly-stretch|Alongamento borboleta|alo|c|t||5|flexores do quadril||1||a||m
-bench-bulgarian-split-stretch|Alongamento búlgaro no banco|alo|n|t||5|glúteos|flat_bench|1||a||m
-bench-couch-stretch|Alongamento couch no banco|alo|n|t||5||flat_bench|1||a||m
-banded-it-band-stretch|Alongamento da banda iliotibial com elástico|alo|e|t||5|glúteos|resistance_band|1||a||m
 cobra-stretch|Alongamento da cobra|alo|c|t||5|flexores do quadril, core||1||a||m
-lizard-stretch|Alongamento da lagartixa|alo|c|t||5|glúteos, posteriores da coxa||1||a||m
-banded-adductor-stretch|Alongamento de adutores com elástico|alo|e|t||5|posteriores da coxa|resistance_band|1||a||m
 standing-adductor-stretch|Alongamento de adutores em pé|alo|c|t||5|posteriores da coxa||1||a||m
-bench-adductor-stretch|Alongamento de adutores no banco|alo|n|t||5|posteriores da coxa|flat_bench|1||a||m
-banded-lat-stretch|Alongamento de dorsais com elástico|alo|e|t||5|ombros|resistance_band|1||a||m
-bench-lat-stretch|Alongamento de dorsais no banco|alo|n|t||5|ombros|flat_bench|1||a||m
-banded-rear-delt-stretch|Alongamento de ombro posterior com elástico|alo|e|t||5|costas, trapézio|resistance_band|1||a||m
-banded-shoulder-stretch|Alongamento de ombros com elástico|alo|e|t||5|peito|resistance_band|1||a||m
-banded-calf-stretch|Alongamento de panturrilha com elástico|alo|e|t||5|panturrilhas|resistance_band|1||a||m
 standing-calf-stretch|Alongamento de panturrilha em pé|alo|c|t|Mãos na parede, uma perna atrás com o calcanhar no chão; empurre o quadril à frente.|5|panturrilhas||1||a||m
-bench-calf-stretch|Alongamento de panturrilha no banco|alo|n|t||5|panturrilhas|flat_bench|1||a||m
-banded-chest-stretch|Alongamento de peito com elástico|alo|e|t||5|ombros|resistance_band|1||a||m
-bench-chest-stretch|Alongamento de peito no banco|alo|n|t||5|ombros|flat_bench|1||a||m
-banded-hamstring-stretch|Alongamento de posterior com elástico|alo|e|t||5|panturrilhas|resistance_band|1||a||m
 wall-hamstring-stretch|Alongamento de posterior na parede|alo|c|t||5|panturrilhas||1||a||m
-bench-hamstring-stretch|Alongamento de posterior no banco|alo|n|t||5|lombar|flat_bench|1||a||m
-kneeling-wrist-stretch|Alongamento de punho ajoelhado|alo|c|t||5|||1||a||m
 lying-quad-stretch|Alongamento de quadríceps deitado|alo|c|t||5|flexores do quadril||1||a||m
-banded-ankle-stretch|Alongamento de tornozelo com elástico|alo|e|t||5|panturrilhas|resistance_band|1||a||m
-bench-ankle-stretch|Alongamento de tornozelo no banco|alo|n|t||5|panturrilhas|flat_bench|1||a||m
 overhead-triceps-stretch|Alongamento de tríceps acima da cabeça|alo|c|t||5|dorsais||1||a||m
-banded-triceps-stretch|Alongamento de tríceps com elástico|alo|e|t||5|dorsais|resistance_band|1||a||m
-cat-stretch|Alongamento do gato|alo|c|t||5|costas, trapézio||1||a||m
 pigeon-stretch|Alongamento do pombo|alo|c|t||5|glúteos, flexores do quadril||1||a||m
-frog-stretch|Alongamento do sapo|alo|c|t||5|glúteos, flexores do quadril||1||a||m
-banded-figure-4-stretch|Alongamento figura 4 com elástico|alo|e|t||5|glúteos|resistance_band|1||a||m
-bench-figure-4-glute-stretch|Alongamento figura 4 de glúteos no banco|alo|n|t||5|glúteos|flat_bench|1||a||m
 knee-to-chest-stretch|Alongamento joelho ao peito|alo|c|t||5|lombar||1||a||m
 neck-side-stretch|Alongamento lateral do pescoço|alo|c|t||5|||1||a||m
 worlds-greatest-stretch|Alongamento mundial (World's Greatest)|alo|c|t|Em afundo, apoie as mãos no chão e gire o tronco abrindo um braço para o alto; alterne os lados.|5|adutores, glúteos, oblíquos||1||a||
-seated-straddle-stretch|Alongamento sentado com pernas abertas|alo|c|t||5|lombar||1||a||m
-half-kneeling-hip-flexor-rock|Balanço de flexor de quadril semiajoelhado|alo|c|t||5|glúteos, quadríceps||1||a||
-leg-swing-front-to-back|Balanço de pernas|alo|c|t|Apoie a mão numa parede e balance a perna à frente e atrás de forma controlada; troque de lado na metade do tempo.|3.5|posteriores da coxa, abdômen||1|leg-swing|a||
-lateral-leg-swing|Balanço lateral de pernas|alo|c|t||3.5|glúteos, flexores do quadril||1|leg-swing|a||
-reclined-butterfly|Borboleta deitada|alo|c|t||5|glúteos, flexores do quadril||1||a||m
 downward-dog|Cachorro olhando para baixo|alo|c|t||5|lombar, glúteos, dorsais||1||a||m
-downward-dog-pedal|Cachorro olhando para baixo com pedalada|alo|c|t||5|posteriores da coxa||1||a||
-downward-dog-to-low-lunge|Cachorro olhando para baixo para afundo baixo|alo|c|t||5|glúteos, quadríceps||1||a||
 kneeling-hip-flexor-stretch|Flexor do quadril|alo|c|t|Em afundo com o joelho de trás no chão, empurre o quadril à frente. Troque de lado na metade do tempo.|5|adutores, quadríceps||1||a||m
-wide-legged-forward-fold|Flexão de tronco com pernas abertas|alo|c|t||5|lombar, panturrilhas||1||a||m
 standing-forward-fold|Flexão de tronco em pé (alongamento)|alo|c|t||5|lombar, panturrilhas||1||a||m
-standing-forward-fold-to-half-lift|Flexão em pé com elevação parcial do tronco|alo|c|t||5|glúteos||1||a||
 standing-side-bend|Flexão lateral em pé|alo|c|t||5|dorsais, lombar||1||a||m
-standing-side-bend-flow|Flexão lateral em pé (fluxo)|alo|c|t||5|dorsais, lombar||1||a||
 cat-cow|Gato-vaca (coluna)|alo|c|t|De quatro, alterne entre arredondar a coluna (gato) e deixar o abdômen descer (vaca), devagar.|5|core, trapézio||1||a||m
-torso-twists|Giro de tronco|alo|c|t||3.5|lombar||1||a||m
-inchworm|Minhoca (inchworm)|alo|c|t|Incline à frente, ande com as mãos até a posição de prancha e volte caminhando.|5|ombros, panturrilhas, peito||1||s|k|
 cross-body-shoulder-stretch|Ombro|alo|c|t|Braço cruzado à frente do peito, puxe-o com a outra mão. Troque de lado na metade do tempo.|5|costas||1||a||m
 doorway-chest-stretch|Peito e ombro|alo|c|t|Apoie o antebraço no batente e gire o tronco para o lado oposto. Troque de lado na metade do tempo.|5|ombros||1||a||m
-legs-up-the-wall|Pernas para cima na parede|alo|c|t||1.5|lombar||1||a||m
-pilates-roll-down|Pilates: rolamento para baixo|alo|c|t||5|posteriores da coxa, abdômen||1||a||
-90-90-hold|Posição 90/90 (mobilidade de quadril)|alo|c|t||5|glúteos||1||a||m
-lean-back-90-90-hold|Posição 90/90 inclinado para trás|alo|c|t||5|glúteos||1||a||m
 seated-forward-fold|Posterior sentado|alo|c|t|Sentado, estenda as pernas e leve as mãos aos pés sem arredondar demais a lombar.|5|lombar||1||a||m
-head-to-knee-pose|Postura da cabeça ao joelho|alo|c|t||5|adutores, glúteos||1||a||m
-cow-face-pose|Postura da cara de vaca|alo|c|t||5|ombros, tríceps||1||a||m
 childs-pose|Postura da criança|alo|c|t|Sente sobre os calcanhares e estenda os braços à frente, relaxando as costas.|5|trapézio||1||a||m
-bench-childs-pose|Postura da criança no banco|alo|n|t||5||flat_bench|1||a||m
-sphinx-pose|Postura da esfinge|alo|c|t||5|flexores do quadril, peito||1||a||m
-garland-pose|Postura da guirlanda (agachamento yoga)|alo|c|t||5|quadríceps, panturrilhas||1||a||m
-mountain-pose|Postura da montanha|alo|c|t||2|panturrilhas, quadríceps||1||a||m
-happy-baby|Postura do bebê feliz|alo|c|t||5|lombar, posteriores da coxa||1||a||m
-puppy-pose|Postura do filhote|alo|c|t||5|lombar, trapézio||1||a||m
-hero-pose|Postura do herói|alo|c|t||1.5|lombar, flexores do quadril||1||a||m
-easy-pose|Postura fácil (sentado)|alo|c|t||1.5|adutores, glúteos||1||a||m
 standing-quad-stretch|Quadríceps em pé|alo|c|t|Em pé, segure o pé e leve o calcanhar ao glúteo, joelhos juntos. Troque de lado na metade do tempo.|5|flexores do quadril||1||a||m
-savasana|Savasana (relaxamento)|alo|c|t||1.3|||1||a||m
-supine-spinal-twist|Torção da coluna deitado|alo|c|t||5|glúteos||1||a||m
-seated-spinal-twist|Torção de tronco|alo|c|t|Gire o tronco suavemente de um lado ao outro, com a coluna alongada e o quadril firme.|5|glúteos||1||a||m
-upward-dog|Cachorro olhando para cima|alo|c|t||5|glúteos, peito||2||a||m
-pilates-spine-stretch-forward|Pilates: alongamento da coluna à frente|alo|c|t||5|posteriores da coxa, core||2||a||
-pilates-saw|Pilates: serra|alo|c|t||5|adutores, posteriores da coxa||2||a||
-pilates-spine-twist|Pilates: torção da coluna|alo|c|t||5|lombar, core||2||a||
-pyramid-pose|Postura da pirâmide|alo|c|t||5|lombar, panturrilhas||2||a||m
-plow-pose|Postura do arado|alo|c|t||5|glúteos, trapézio||2||a||m
-camel-pose|Postura do camelo|alo|c|t||5|peito, quadríceps||2||a||m
-fish-pose|Postura do peixe|alo|c|t||5|ombros, flexores do quadril||2||a||m
-triangle-pose|Postura do triângulo|alo|c|t||5|adutores, glúteos||2||a||m
-90-90-switch|Troca 90/90 (mobilidade de quadril)|alo|c|t||5|adutores, glúteos||2||a||
-standing-split|Espacate em pé|alo|c|t||5|lombar, quadríceps||3||a||m`.trim().split('\n').map(l=>{const a=l.split('|');return{id:a[0],n:a[1],g:a[2],e:a[3],t:a[4],d:a[5],m:+a[6]||GY_MET[a[2]],s:a[7]||'',q:a[8]||'',f:+a[9]||2,v:a[10]||'',k:a[11]||'s',z:a[12]||'',i:a[13]||''}});
+supine-spinal-twist|Torção da coluna deitado|alo|c|t||5|glúteos||1||a||m`.trim().split('\n').map(l=>{const a=l.split('|');return{id:a[0],n:a[1],g:a[2],e:a[3],t:a[4],d:a[5],m:+a[6]||GY_MET[a[2]],s:a[7]||'',q:a[8]||'',f:+a[9]||2,v:a[10]||'',k:a[11]||'s',z:a[12]||'',i:a[13]||''}});
 /* dica do exercício: a escrita à mão, ou (nos que não têm) uma frase montada com o músculo principal e os secundários */
 /* GY_AN: exercícios de elástico que dependem de ponto de fixação na parede (não aparecem para quem não tem). */
 const GY_AN=Object.fromEntries('banded-standing-row banded-pallof-press banded-terminal-knee-extension band-pull-through band-shoulder-external-rotation'.split(' ').map(s=>[s,1]));
@@ -3551,11 +2987,16 @@ const gyTip0=x=>x.d||(x.g==='car'?'Exercício cardiovascular: ajuste o ritmo à 
 const gyTip=x=>gyTip0(x);
 const GY_BY=Object.fromEntries(GY_EX.map(x=>[x.id,x]));
 /* IDs do catálogo anterior (workout-guide) → exercício equivalente do RepDB (ou o mais próximo, para treinos salvos que usavam um exercício que saiu do catálogo). */
-const GY_ALI={'ab-wheel':'ab-wheel-rollout','active-hang':'dead-hang','archer-push-up':'archer-push-ups','arm-circles':'cross-body-shoulder-stretch','assault-bike':'air-bike','assisted-chin-up':'assisted-pull-ups','assisted-dip':'assisted-dips','assisted-pistol-squat':'pistol-squat','assisted-pull-up':'assisted-pull-ups','banded-dead-bug':'dead-bug','banded-donkey-kick':'banded-fire-hydrant','banded-face-pull':'face-pull','banded-frog-pump':'banded-glute-bridge','banded-kickback':'banded-fire-hydrant','banded-lat-pulldown':'banded-standing-row','banded-monster-walk':'banded-lateral-walk','banded-row':'banded-standing-row','banded-woodchop':'banded-pallof-press','bear-plank':'bear-plank-hold','belt-squat':'leg-press','bench-dip':'bench-dips','bent-over-rear-delt-raise':'dumbbell-reverse-fly','burpee':'burpees','cable-pallof-hold':'cable-pallof-press','cable-rear-delt-fly':'cable-reverse-fly','cable-standing-hip-abduction':'hip-abduction','cable-standing-hip-adduction':'hip-adduction','cable-woodchop':'torso-twists','calf-raise':'bodyweight-calf-raise','cat-cow-stretch':'cat-cow','chair-dip':'bench-dips','chest-dip':'dips','chest-supported-row':'chest-supported-machine-row','chin-up':'chin-ups','clamshell':'clamshells','crab-walk':'bear-crawl','crunch':'crunches','curtsy-lunge':'cossack-squat','decline-dumbbell-press':'db-bench-press','decline-sit-up':'decline-crunch','deficit-reverse-lunge':'reverse-lunge','diamond-push-up':'diamond-push-ups','dip':'dips','donkey-kick':'glute-kickback','doorway-row':'inverted-row','dumbbell-bench-press':'db-bench-press','dumbbell-bent-over-row':'bent-over-db-row','dumbbell-curtsy-lunge':'cossack-squat','dumbbell-fly':'db-fly','dumbbell-glute-bridge':'glute-bridge','dumbbell-lateral-lunge':'side-lunge','dumbbell-overhead-tricep-extension':'dumbbell-tricep-extension','dumbbell-shrug':'db-shrug','dumbbell-skull-crusher':'db-skull-crusher','dumbbell-sumo-deadlift':'sumo-deadlift','dumbbell-sumo-squat':'db-sumo-squat','elliptical':'elliptical-trainer','explosive-push-up':'clap-push-ups','farmer-carry':'dumbbell-farmers-walk','fast-feet':'high-knees','feet-elevated-pike-push-up':'pike-push-ups','flutter-kick':'flutter-kicks','forward-lunge':'lunge','frog-pump':'glute-bridge','front-foot-elevated-split-squat':'split-squat','front-raise':'dumbbell-front-raise','glute-bridge-march':'glute-bridge','glute-focused-back-extension':'back-extension','half-burpee':'burpees','half-kneeling-pallof-press':'cable-pallof-press','hamstring-stretch':'standing-forward-fold','handstand-push-up':'handstand-push-ups','heel-elevated-goblet-squat':'heel-elevated-squat','heel-tap':'heel-touches','hiking':'walking','hindu-push-up':'spiderman-push-up','hip-abduction-machine':'hip-abduction','hip-adduction-machine':'hip-adduction','hip-airplane':'standing-hip-abduction','hollow-rock':'hollow-body-hold','incline-cable-fly':'cable-fly','incline-dumbbell-curl':'incline-db-curl','incline-dumbbell-press':'incline-db-press','incline-push-up':'incline-push-ups','jumping-jack':'jumping-jacks','kettlebell-romanian-deadlift':'kettlebell-deadlift','knee-push-up':'knee-push-ups','l-sit-hold':'l-sit','l-sit-pull-up':'pull-up','landmine-romanian-deadlift':'romanian-deadlift','landmine-squat':'goblet-squat','lateral-lunge':'side-lunge','lateral-shuffle':'jumping-jacks','leg-press-calf-raise':'machine-calf-raise','leg-swings-stretch':'leg-swing-front-to-back','lying-hamstring-walkout':'ball-leg-curl','lying-leg-curl':'leg-curl','machine-chest-press':'chest-press-machine','machine-glute-kickback':'glute-kickback','machine-lateral-raise':'plate-loaded-lateral-raise','machine-row':'seated-cable-row','meadows-row':'t-bar-row','mountain-climber':'mountain-climbers','negative-pull-up':'negative-pull-ups','neutral-grip-pull-up':'neutral-grip-pull-ups','one-arm-dumbbell-row':'single-arm-db-row','overhead-press':'ohp','pallof-press':'cable-pallof-press','pike-push-up':'pike-push-ups','plank-jack':'plank','plank-shoulder-tap':'single-arm-plank','plate-front-raise':'dumbbell-front-raise','prone-t-raise':'superman','prone-y-raise':'superman','push-up-shoulder-tap':'single-arm-plank','reverse-crunch':'reverse-crunches','reverse-hyperextension':'back-extension','reverse-pec-deck':'machine-reverse-fly','reverse-snow-angel':'superman','rope-hammer-curl':'cable-hammer-curl','rope-tricep-pushdown':'tricep-pushdown','rowing':'rowing-machine','scapular-pull-up':'scapular-pull-ups','scapular-push-up':'push-up','seal-jack':'jumping-jacks','seated-dumbbell-press':'seated-db-press','seated-forward-fold-stretch':'seated-forward-fold','seated-knee-tuck':'bench-leg-pull-in','seated-row':'seated-cable-row','side-lying-leg-raise':'side-lying-hip-abduction','side-plank-hip-dip':'side-plank','single-arm-cable-row':'one-arm-seated-cable-row','single-arm-dumbbell-tricep-extension':'single-arm-dumbbell-overhead-tricep-extension','single-dumbbell-skullcrusher':'db-skull-crusher','skater-hop':'jump-squat','skater-squat':'shrimp-squat','skierg':'ski-erg','smith-machine-bulgarian-split-squat':'smith-machine-bulgarian-split','smith-machine-romanian-deadlift':'smith-machine-rdl','sprawl':'burpees','squat-thrust':'burpees','stability-ball-hamstring-curl':'ball-leg-curl','standing-dumbbell-press':'dumbbell-shoulder-press','step-down':'step-ups','step-up':'step-ups','superman-hold':'superman','swimming':'rowing-machine','toe-touch':'crunches','torso-twist-stretch':'seated-spinal-twist','towel-hamstring-curl':'ball-leg-curl','towel-pull-up':'pull-up','towel-row':'inverted-row','trap-bar-deadlift':'hex-bar-deadlift','treadmill-incline-walk':'incline-treadmill-walk','typewriter-push-up':'archer-push-ups','v-up':'v-ups','wall-calf-stretch':'standing-calf-stretch','wall-handstand-push-up':'handstand-push-ups','wall-push-up':'wall-push-ups','wall-walk':'downward-dog-to-plank','weighted-chin-up':'weighted-pull-up','weighted-crunch':'crunches','weighted-dip':'weighted-dips','weighted-push-up':'push-up','weighted-russian-twist':'russian-twist','wide-grip-lat-pulldown':'lat-pulldown','wide-push-up':'wide-grip-push-ups','wrist-extension':'db-reverse-wrist-curl'};
+const GY_ALI={'90-90-hold':'seated-forward-fold','90-90-switch':'neck-side-stretch','ab-wheel':'ab-wheel-rollout','active-hang':'dead-hang','archer-pull-ups':'pull-up','archer-push-up':'decline-push-up','archer-push-ups':'decline-push-up','arm-circles':'cross-body-shoulder-stretch','assault-bike':'air-bike','assisted-chin-up':'assisted-pull-ups','assisted-dip':'assisted-dips','assisted-pistol-squat':'bodyweight-squat','assisted-pull-up':'assisted-pull-ups','back-lever':'chin-ups','balance-dome-crunch':'cable-crunch','balance-dome-glute-bridge':'barbell-glute-bridge','balance-dome-plank':'side-plank','balance-dome-push-up':'banded-push-up','balance-dome-single-leg-stand':'single-leg-calf-raise','balance-dome-squat':'banded-squat','balance-dome-squat-hold':'wall-sit','balance-dome-stand':'standing-calf-raise','balance-dome-step-up':'step-ups','ball-leg-curl':'leg-curl','ball-pike':'cable-pallof-press','band-pull-through':'banded-romanian-deadlift','band-shoulder-external-rotation':'band-pull-apart','banded-adductor-stretch':'standing-adductor-stretch','banded-ankle-stretch':'standing-calf-stretch','banded-calf-stretch':'standing-calf-stretch','banded-chest-stretch':'knee-to-chest-stretch','banded-dead-bug':'dead-bug','banded-donkey-kick':'banded-fire-hydrant','banded-face-pull':'face-pull','banded-figure-4-stretch':'pigeon-stretch','banded-frog-pump':'banded-glute-bridge','banded-good-morning':'banded-romanian-deadlift','banded-hamstring-stretch':'wall-hamstring-stretch','banded-it-band-stretch':'standing-quad-stretch','banded-kickback':'banded-fire-hydrant','banded-kneeling-hip-thrust':'banded-hip-thrust','banded-lat-pulldown':'banded-standing-row','banded-lat-stretch':'standing-calf-stretch','banded-monster-walk':'banded-lateral-walk','banded-rear-delt-stretch':'worlds-greatest-stretch','banded-row':'banded-standing-row','banded-seated-hip-abduction':'banded-fire-hydrant','banded-shoulder-stretch':'cross-body-shoulder-stretch','banded-standing-hip-abduction':'banded-fire-hydrant','banded-standing-hip-adduction':'banded-standing-curl','banded-sumo-walk':'banded-clamshell','banded-terminal-knee-extension':'banded-standing-curl','banded-triceps-stretch':'overhead-triceps-stretch','banded-woodchop':'banded-pallof-press','barbell-ab-rollout':'ab-wheel-rollout','barbell-box-squat':'front-squat','barbell-bulgarian-split-squat':'front-squat','barbell-calf-raise':'dumbbell-calf-raise','barbell-front-raise':'cable-front-raise','barbell-isometric-squat-hold':'front-squat','barbell-overhead-extension':'cable-overhead-tricep-extension','barbell-preacher-curl':'barbell-curl','barbell-pullover':'db-pullover','barbell-rear-delt-row':'upright-row','barbell-reverse-lunge':'barbell-lunge','barbell-wrist-curl':'reverse-curl','barbell-zercher-hold':'hollow-body-hold','barbell-zercher-squat-hold':'front-squat','battle-rope-double-slam':'burpees','battle-ropes':'burpees','bear-plank':'bear-plank-hold','behind-the-back-barbell-shrug':'db-shrug','behind-the-neck-lat-pulldown':'v-bar-lat-pulldown','behind-the-neck-press':'ohp','behind-the-neck-pull-ups':'wide-grip-pull-ups','belt-squat':'leg-press','bench-adductor-stretch':'standing-adductor-stretch','bench-ankle-stretch':'neck-side-stretch','bench-bulgarian-split-stretch':'kneeling-wrist-stretch','bench-calf-stretch':'standing-calf-stretch','bench-chest-stretch':'knee-to-chest-stretch','bench-childs-pose':'childs-pose','bench-couch-stretch':'cobra-stretch','bench-decline-plank-hold':'bear-plank-hold','bench-dip':'bench-dips','bench-figure-4-glute-stretch':'neck-side-stretch','bench-hamstring-stretch':'wall-hamstring-stretch','bench-hollow-hold':'wall-sit','bench-lat-stretch':'cobra-stretch','bench-pull':'barbell-row','bent-arm-barbell-pullover':'db-pullover','bent-arm-ez-bar-pullover':'db-pullover','bent-knee-copenhagen-raises':'single-leg-romanian-deadlift','bent-over-ez-bar-row':'bent-over-db-row','bent-over-rear-delt-raise':'dumbbell-reverse-fly','bird-dog-hold':'back-extension','boat-pose':'wall-sit','bodyweight-lateral-raise':'pike-push-ups','bodyweight-overhead-press':'banded-overhead-press','bow-pose':'locust-pose','box-squat':'bodyweight-squat','burpee':'burpees','cable-external-rotation':'cable-bent-over-row','cable-pallof-hold':'cable-pallof-press','cable-rear-delt-fly':'cable-reverse-fly','cable-standing-hip-abduction':'hip-abduction','cable-standing-hip-adduction':'hip-adduction','cable-upright-row':'upright-row','cable-woodchop':'torso-twists','cable-wrist-curl':'wrist-curl','calf-raise':'bodyweight-calf-raise','calf-raise-hold':'bodyweight-calf-raise','camel-pose':'childs-pose','captains-chair-leg-raise':'scissor-kicks','cat-cow-stretch':'cat-cow','cat-stretch':'cobra-stretch','chair-dip':'bench-dips','chair-pose':'wall-sit','cheat-curl':'barbell-curl','chest-dip':'dips','chest-supported-dumbbell-shrug':'db-shrug','chest-supported-kettlebell-row':'one-arm-kettlebell-row','chest-supported-row':'chest-supported-machine-row','chest-supported-smith-machine-row':'chest-supported-machine-row','chin-tuck-hold':'pike-push-ups','chin-up':'chin-ups','clamshell':'clamshells','clamshells-hold':'clamshells','clap-push-ups':'decline-push-up','clean':'stiff-leg-deadlift','clean-and-jerk':'stiff-leg-deadlift','close-grip-barbell-curl':'barbell-curl','close-grip-db-bench-press':'close-grip-bench-press','close-grip-ez-bar-bench-press':'close-grip-bench-press','close-grip-ez-bar-curl':'ez-bar-curl','close-grip-incline-bench':'close-grip-bench-press','close-grip-push-ups':'wide-grip-push-ups','close-stance-leg-press':'wide-stance-leg-press','cocoons':'decline-crunch','commando-pull-up':'pull-up','copenhagen-plank':'side-plank','copenhagen-plank-raises':'single-leg-press','cow-face-pose':'childs-pose','crab-dips':'bench-dips','crab-walk':'bear-crawl','crescent-lunge':'side-lunge','crow-pose':'bench-dips','crunch':'crunches','curtsy-lunge':'cossack-squat','dancer-pose':'wall-sit','db-kickstand-deadlift':'dumbbell-romanian-deadlift','db-overhead-carry':'dumbbell-reverse-fly','db-reverse-curl':'db-preacher-curl','db-somersault-squat':'dumbbell-split-squat','db-step-up-to-balance':'step-ups','db-svend-press':'db-bench-press','dead-bug-hold':'dead-bug','decline-bench-press-ez-bar':'decline-bench-press-barbell','decline-db-fly':'incline-dumbbell-fly','decline-dumbbell-press':'db-bench-press','decline-sit-up':'decline-crunch','deep-squat-hold':'wall-sit','deficit-deadlift':'deadlift','deficit-push-ups':'decline-push-up','deficit-reverse-lunge':'reverse-lunge','diamond-push-up':'diamond-push-ups','dip':'dips','dolphin-pose':'pike-push-ups','donkey-kick':'glute-kickback','doorway-row':'inverted-row','double-db-kickstand-deadlift':'single-leg-romanian-deadlift','double-db-overhead-carry':'dumbbell-reverse-fly','double-kettlebell-bicep-curl':'kettlebell-curl','double-kettlebell-clean':'kettlebell-goblet-lunge','double-kettlebell-clean-and-press':'one-arm-kettlebell-shoulder-press','double-kettlebell-dead-clean':'kettlebell-reverse-lunge','double-kettlebell-dead-split-snatch':'one-arm-kettlebell-shoulder-press','double-kettlebell-jerk':'kettlebell-reverse-lunge','double-kettlebell-overhead-carry':'one-arm-kettlebell-shoulder-press','double-kettlebell-overhead-press':'banded-overhead-press','double-kettlebell-push-press':'one-arm-kettlebell-shoulder-press','double-kettlebell-rear-delt-row':'one-arm-kettlebell-row','double-kettlebell-row':'one-arm-kettlebell-row','double-kettlebell-split-jerk':'kettlebell-goblet-lunge','double-kettlebell-swing-snatch':'kettlebell-reverse-lunge','downward-dog-knee-tuck':'walking-lunge','downward-dog-pedal':'downward-dog','downward-dog-to-knee-drive':'walking-lunge','downward-dog-to-low-lunge':'downward-dog','downward-dog-to-plank':'bird-dog','downward-dog-to-upward-dog':'bodyweight-good-morning','drag-curl':'barbell-curl','dragon-flag':'decline-crunch','dumbbell-bench-press':'db-bench-press','dumbbell-bench-pull':'bent-over-db-row','dumbbell-bent-over-row':'bent-over-db-row','dumbbell-clean-and-press':'dumbbell-romanian-deadlift','dumbbell-curl-and-press':'seated-dumbbell-curl','dumbbell-curtsy-lunge':'cossack-squat','dumbbell-face-pull':'dumbbell-deadlift','dumbbell-floor-press':'db-bench-press','dumbbell-fly':'db-fly','dumbbell-front-squat':'dumbbell-split-squat','dumbbell-glute-bridge':'glute-bridge','dumbbell-lateral-lunge':'side-lunge','dumbbell-overhead-tricep-extension':'dumbbell-tricep-extension','dumbbell-pistol-squat':'dumbbell-split-squat','dumbbell-push-press':'db-skull-crusher','dumbbell-shrug':'db-shrug','dumbbell-skull-crusher':'db-skull-crusher','dumbbell-snatch':'dumbbell-shoulder-press','dumbbell-sumo-deadlift':'sumo-deadlift','dumbbell-sumo-squat':'db-sumo-squat','dumbbell-windmill':'dumbbell-side-bend','dumbbell-wrist-curl':'db-reverse-wrist-curl','eagle-pose':'wall-sit','easy-pose':'childs-pose','elliptical':'elliptical-trainer','explosive-push-up':'decline-push-up','extended-side-angle':'wall-sit','ez-bar-bench-press':'db-bench-press','ez-bar-front-raise':'dumbbell-front-raise','ez-bar-overhead-extension':'cable-overhead-tricep-extension','ez-bar-pullover':'db-pullover','ez-bar-reverse-curl':'ez-bar-curl','ez-bar-reverse-grip-row':'one-arm-kettlebell-row','ez-bar-romanian-deadlift':'banded-romanian-deadlift','ez-bar-shrug':'db-shrug','ez-bar-spider-curl':'ez-bar-curl','ez-bar-upright-row':'upright-row','ez-bar-wrist-curl':'wrist-curl','farmer-carry':'dumbbell-farmers-walk','fast-feet':'high-knees','feet-elevated-pike-push-up':'pike-push-ups','fish-pose':'childs-pose','flexed-arm-hang':'close-grip-pull-ups','floor-ez-bar-press':'decline-bench-press','floor-kettlebell-pullover':'db-pullover','floor-press':'bench-press','flutter-kick':'flutter-kicks','forward-lunge':'lunge','frog-pump':'glute-bridge','frog-stretch':'cobra-stretch','front-foot-elevated-split-squat':'split-squat','front-lever':'db-pullover','front-raise':'dumbbell-front-raise','garland-pose':'childs-pose','glute-bridge-hold':'glute-bridge','glute-bridge-march':'glute-bridge','glute-focused-back-extension':'back-extension','glute-kickback-hold':'glute-kickback','hack-squat-calf-raise':'seated-calf-raise','half-burpee':'burpees','half-kneeling-hip-flexor-rock':'kneeling-hip-flexor-stretch','half-kneeling-pallof-press':'cable-pallof-press','half-moon-pose':'hollow-body-hold','hamstring-stretch':'standing-forward-fold','handstand-hold':'diamond-push-ups','handstand-push-up':'pike-push-ups','handstand-push-ups':'pike-push-ups','hang-clean':'barbell-lunge','hang-power-clean':'barbell-lunge','hang-snatch':'front-squat','hanging-l-sit':'wall-sit','hanging-pike':'hanging-leg-raise','hanging-tuck-hold':'wall-sit','head-to-knee-pose':'childs-pose','heel-elevated-goblet-squat':'front-squat','heel-elevated-squat':'front-squat','heel-tap':'heel-touches','heel-to-toe-walk':'single-leg-calf-raise','hero-pose':'childs-pose','high-foot-leg-press':'smith-machine-hip-thrust','high-plank':'side-plank','hiking':'walking','hindu-push-up':'decline-push-up','hip-abduction-machine':'hip-abduction','hip-adduction-machine':'hip-adduction','hip-airplane':'standing-hip-abduction','hollow-rock':'hollow-body-hold','horizontal-leg-press':'wide-stance-leg-press','human-flag':'chin-ups','hyperextension-hold-bench':'back-extension','incline-bench-ez-bar-press':'incline-bench-press','incline-cable-fly':'cable-fly','incline-dumbbell-curl':'incline-db-curl','incline-dumbbell-press':'incline-db-press','incline-hammer-curl':'incline-db-curl','incline-plank-hold':'bear-plank-hold','incline-push-up':'incline-push-ups','isometric-neck-side':'pike-push-ups','isometric-split-squat':'split-squat','jackknife-sit-up':'decline-crunch','jefferson-curl':'bent-over-db-row','jumping-jack':'jumping-jacks','kb-step-up-to-balance':'step-ups','kettlebell-bottoms-up-hold':'one-arm-kettlebell-shoulder-press','kettlebell-bulgarian-split-squat':'goblet-squat','kettlebell-close-grip-floor-press':'close-grip-bench-press','kettlebell-concentration-curl':'kettlebell-curl','kettlebell-curl-iso-hold':'kettlebell-curl','kettlebell-farmers-walk':'one-arm-kettlebell-shoulder-press','kettlebell-halo':'one-arm-kettlebell-shoulder-press','kettlebell-hammer-curl':'kettlebell-curl','kettlebell-kickstand-deadlift':'dumbbell-romanian-deadlift','kettlebell-lunge-press':'kettlebell-goblet-lunge','kettlebell-offset-reverse-lunge-and-press':'kettlebell-reverse-lunge','kettlebell-overhead-carry':'one-arm-kettlebell-shoulder-press','kettlebell-overhead-hold':'one-arm-kettlebell-shoulder-press','kettlebell-overhead-tricep-extension':'cable-overhead-tricep-extension','kettlebell-pistol-squat':'goblet-squat','kettlebell-pullover':'db-pullover','kettlebell-rack-hold':'one-arm-kettlebell-shoulder-press','kettlebell-reverse-wrist-curl':'db-reverse-wrist-curl','kettlebell-romanian-deadlift':'kettlebell-deadlift','kettlebell-rotational-lunge':'kettlebell-goblet-lunge','kettlebell-russian-twist':'russian-twist','kettlebell-shrug':'db-shrug','kettlebell-single-leg-deadlift':'single-leg-romanian-deadlift','kettlebell-skull-crusher':'db-skull-crusher','kettlebell-squat':'goblet-squat','kettlebell-sumo-deadlift':'banded-romanian-deadlift','kettlebell-sumo-high-pull':'kettlebell-reverse-lunge','kettlebell-svend-press':'kettlebell-floor-press','kettlebell-swing-clean':'kettlebell-reverse-lunge','kettlebell-tibialis-raise':'dumbbell-calf-raise','kettlebell-turkish-get-ups':'heel-touches','kettlebell-windmills':'kettlebell-goblet-lunge','kettlebell-wrist-curl':'db-reverse-wrist-curl','knee-push-up':'knee-push-ups','kneeling-cable-row':'seated-cable-row','l-sit':'hollow-body-hold','l-sit-hold':'hollow-body-hold','l-sit-pull-up':'pull-up','landmine-press':'upright-row','landmine-romanian-deadlift':'romanian-deadlift','landmine-single-arm-overhead-hold':'upright-row','landmine-squat':'goblet-squat','lateral-lunge':'side-lunge','lateral-shuffle':'jumping-jacks','lean-back-90-90-hold':'seated-forward-fold','leg-press-calf-raise':'machine-calf-raise','leg-swings-stretch':'leg-swing-front-to-back','legs-up-the-wall':'leg-swing-front-to-back','lizard-stretch':'lying-quad-stretch','low-lunge-to-half-split':'low-lunge','lying-hamstring-walkout':'leg-curl','lying-leg-curl':'leg-curl','lying-tricep-extension':'db-skull-crusher','machine-chest-press':'chest-press-machine','machine-glute-kickback':'glute-kickback','machine-lateral-raise':'plate-loaded-lateral-raise','machine-row':'seated-cable-row','meadows-row':'t-bar-row','medicine-ball-side-throw':'ab-wheel-rollout','medicine-ball-slam':'ab-wheel-rollout','mountain-climber':'mountain-climbers','mountain-pose':'childs-pose','muscle-snatch':'upright-row','muscle-ups':'pull-up','negative-pull-up':'wide-grip-pull-ups','negative-pull-ups':'wide-grip-pull-ups','neutral-grip-pull-up':'neutral-grip-pull-ups','nordic-hamstring-curl':'seated-leg-curl','one-arm-dumbbell-preacher-curl':'db-preacher-curl','one-arm-dumbbell-push-press':'dumbbell-shoulder-press','one-arm-dumbbell-row':'single-arm-db-row','one-arm-dumbbell-shoulder-press':'banded-overhead-press','one-arm-dumbbell-swing':'dumbbell-split-squat','one-arm-kettlebell-bicep-curl':'kettlebell-curl','one-arm-kettlebell-bottoms-up-press':'one-arm-kettlebell-shoulder-press','one-arm-kettlebell-floor-glute-bridge-press':'kettlebell-floor-press','one-arm-kettlebell-floor-press':'decline-bench-press','one-arm-kettlebell-front-squat':'goblet-squat','one-arm-kettlebell-push-press':'one-arm-kettlebell-shoulder-press','one-arm-kettlebell-swing':'kettlebell-reverse-lunge','one-arm-kettlebell-tricep-kickback':'tricep-kickback','one-arm-landmine-press':'incline-bench-press','one-arm-lat-pulldown':'v-bar-lat-pulldown','one-arm-single-leg-dumbbell-romanian-deadlift':'single-leg-romanian-deadlift','one-arm-single-leg-kettlebell-romanian-deadlift':'single-leg-romanian-deadlift','overhead-press':'ohp','overhead-squat':'sumo-squat','pallof-press':'cable-pallof-press','pause-deadlift':'sumo-deadlift','pause-pull-up':'pull-up','pause-squat':'sumo-squat','paused-bench-press':'bench-press','paused-incline-bench-press':'incline-bench-press','paused-ohp':'ohp','pendlay-row':'barbell-row','pike-push-up':'pike-push-ups','pilates-kneeling-side-kick':'decline-crunch','pilates-leg-pull-back':'back-extension','pilates-leg-pull-front':'bench-leg-pull-in','pilates-roll-down':'lateral-leg-swing','pilates-roll-over':'heel-touches','pilates-saw':'lateral-leg-swing','pilates-side-bend':'heel-touches','pilates-spine-stretch-forward':'neck-side-stretch','pilates-spine-twist':'supine-spinal-twist','pistol-squat':'bodyweight-squat','planche':'decline-push-up','planche-lean-floor':'decline-push-up','plank-jack':'plank','plank-knee-tuck':'walking-lunge','plank-shoulder-tap':'side-plank','plate-front-raise':'dumbbell-front-raise','plate-loaded-donkey-calf-raise':'seated-calf-raise','plate-loaded-glute-drive':'smith-machine-hip-thrust','plate-loaded-seated-dip-machine':'seated-dip-machine','plate-loaded-shrug':'db-shrug','plate-pinch':'dead-hang','plate-pullover':'db-pullover','plow-pose':'childs-pose','plyo-lunge':'burpees','plyo-push-up':'burpees','preacher-hammer-curl':'cross-body-hammer-curl','prone-t-raise':'superman','prone-y-raise':'superman','pseudo-planche-push-ups':'decline-push-up','puppy-pose':'childs-pose','push-jerk':'skull-crusher','push-press':'ohp','push-up-shoulder-tap':'side-plank','pyramid-pose':'childs-pose','rack-pull':'hex-bar-deadlift','reclined-butterfly':'butterfly-stretch','renegade-row':'bent-over-db-row','reverse-crunch':'reverse-crunches','reverse-grip-bent-over-row':'inverted-row','reverse-hyperextension':'back-extension','reverse-nordic-curl':'leg-extension','reverse-pec-deck':'machine-reverse-fly','reverse-plank-dips':'bench-dips','reverse-snow-angel':'superman','reverse-tabletop-hip-pulses':'single-leg-glute-bridge','revolved-chair-pose':'wall-sit','revolved-crescent-lunge':'wall-sit','ring-dead-hang':'dead-hang','ring-dips':'incline-db-press','ring-face-pull':'straight-arm-pulldown','ring-l-sit':'wall-sit','ring-muscle-up':'decline-push-up','ring-plank':'side-plank','ring-push-up':'decline-push-up','ring-row':'banded-standing-row','ring-support-hold':'decline-push-up','rings-inverted-row':'inverted-row','rope-climb':'sumo-deadlift','rope-hammer-curl':'cable-hammer-curl','rope-tricep-pushdown':'tricep-pushdown','rowing':'rowing-machine','sandbag-carry':'wall-sit','savasana':'seated-spinal-twist','scapular-pull-up':'close-grip-pull-ups','scapular-pull-ups':'close-grip-pull-ups','scapular-push-up':'push-up','seal-jack':'jumping-jacks','seated-barbell-overhead-press':'ohp','seated-dumbbell-press':'seated-db-press','seated-dumbbell-tricep-extension':'dumbbell-tricep-extension','seated-forward-fold-stretch':'seated-forward-fold','seated-knee-tuck':'bench-leg-pull-in','seated-row':'seated-cable-row','seated-smith-machine-shoulder-press':'smith-machine-shoulder-press','seated-straddle-stretch':'worlds-greatest-stretch','shrimp-squat':'bodyweight-squat','side-lying-hip-abduction-hold':'side-lying-hip-abduction','side-lying-hip-adduction':'hip-adduction','side-lying-hip-adduction-hold':'hip-adduction','side-lying-lateral-raise':'lateral-raise','side-lying-leg-raise':'side-lying-hip-abduction','side-plank-hip-dip':'side-plank','side-plank-leg-lift':'side-plank','side-plank-leg-lift-hold':'bear-plank-hold','single-arm-cable-row':'one-arm-seated-cable-row','single-arm-chest-supported-dumbbell-row':'chest-supported-db-row','single-arm-dumbbell-bench-press':'db-bench-press','single-arm-dumbbell-overhead-tricep-extension':'overhead-tricep-extension','single-arm-dumbbell-tricep-extension':'overhead-tricep-extension','single-arm-hammer-curl':'cross-body-hammer-curl','single-arm-machine-shoulder-press':'smith-machine-shoulder-press','single-arm-plank':'side-plank','single-arm-plate-loaded-lateral-raise':'plate-loaded-lateral-raise','single-db-svend-press':'incline-db-press','single-dumbbell-skullcrusher':'db-skull-crusher','single-leg-box-squat':'sumo-squat','single-leg-extension':'leg-extension','single-leg-glute-bridge-hold':'single-leg-glute-bridge','single-leg-hip-thrust-hold':'single-leg-hip-thrust','single-leg-lying-leg-curl':'seated-leg-curl','single-leg-rdl-hold':'single-leg-romanian-deadlift','sissy-squat':'bodyweight-squat','six-inch-hold':'wall-sit','skater-hop':'jump-squat','skater-squat':'bodyweight-squat','ski-erg':'air-bike','skierg':'air-bike','sled-push':'step-ups','sled-row':'single-arm-db-row','smith-machine-bent-over-row':'chest-supported-machine-row','smith-machine-bulgarian-split':'smith-machine-squat','smith-machine-bulgarian-split-squat':'smith-machine-squat','smith-machine-decline-bench-press':'smith-machine-bench-press','smith-machine-front-squat':'smith-machine-squat','smith-machine-good-morning':'bodyweight-good-morning','smith-machine-incline-bench-press':'smith-machine-bench-press','smith-machine-rdl':'smith-machine-squat','smith-machine-reverse-grip-bent-over-row':'chest-supported-machine-row','smith-machine-reverse-lunge':'reverse-lunge','smith-machine-romanian-deadlift':'smith-machine-squat','smith-machine-shrug':'db-shrug','smith-machine-split-squat':'smith-machine-squat','smith-machine-upright-row':'dumbbell-upright-row','snatch':'squat','sphinx-pose':'childs-pose','spiderman-push-up':'decline-push-up','split-jerk':'stiff-leg-deadlift','spoto-press':'bench-press','sprawl':'burpees','squat-hold':'wall-sit','squat-pulse':'bodyweight-squat','squat-thrust':'burpees','stability-ball-hamstring-curl':'leg-curl','stability-ball-hip-bridge':'standing-hip-abduction','stability-ball-knee-tuck':'cable-pallof-press','stability-ball-push-up':'banded-push-up','stability-ball-push-up-hands-on-ball':'wide-grip-push-ups','stability-ball-wall-squat':'smith-machine-squat','standing-dumbbell-press':'dumbbell-shoulder-press','standing-forward-fold-to-half-lift':'standing-forward-fold','standing-side-bend-flow':'standing-side-bend','standing-split':'standing-side-bend','step-down':'step-ups','step-up':'step-ups','step-up-to-balance':'step-ups','straight-bar-cable-front-raise':'cable-front-raise','straight-bar-dips':'kettlebell-floor-press','strict-curl':'spider-curl','suitcase-carry':'side-plank','superman-hold':'superman','supine-windshield-wipers':'heel-touches','supported-shoulderstand':'reverse-plank','supported-single-leg-stand':'single-leg-calf-raise','svend-press':'bench-press','swimming':'rowing-machine','tandem-stance':'bodyweight-calf-raise','thoracic-bridge':'reverse-plank','thread-the-needle':'standing-side-bend','thread-the-needle-flow':'lateral-leg-swing','three-legged-dog':'pike-push-ups','thruster':'front-squat','toe-touch':'crunches','toes-to-bar':'sumo-squat','torso-twist-stretch':'seated-spinal-twist','towel-hamstring-curl':'leg-curl','towel-pull-up':'pull-up','towel-row':'inverted-row','trap-bar-deadlift':'hex-bar-deadlift','treadmill-incline-walk':'incline-treadmill-walk','tree-pose':'step-ups','triangle-pose':'childs-pose','triceps-dip-hold-bars':'wide-grip-push-ups','triceps-dip-hold-bench':'bench-dips','trx-bicep-curl':'preacher-curl','trx-chest-press':'chest-press-machine','trx-face-pull':'lat-pulldown','trx-hamstring-curl':'banded-standing-curl','trx-lunge':'lunge','trx-pistol-squat':'sumo-squat','trx-plank':'plank','trx-row':'t-bar-row','trx-side-plank':'side-plank','trx-squat':'db-squat','trx-tricep-extension':'cable-overhead-tricep-extension','trx-y-fly':'cable-reverse-fly','typewriter-push-up':'decline-push-up','upward-dog':'downward-dog','v-sit':'wall-sit','v-up':'v-ups','wall-ball':'barbell-lunge','wall-calf-stretch':'standing-calf-stretch','wall-handstand-push-up':'pike-push-ups','wall-push-up':'wall-push-ups','wall-walk':'bird-dog','warrior-one':'wall-sit','warrior-three':'wall-sit','warrior-two':'wall-sit','weighted-chin-up':'wide-grip-pull-ups','weighted-crunch':'crunches','weighted-dip':'bench-dips','weighted-dips':'bench-dips','weighted-pull-up':'wide-grip-pull-ups','weighted-push-up':'push-up','weighted-russian-twist':'russian-twist','weighted-wall-crunch':'decline-crunch','wide-grip-bench-press':'incline-bench-press','wide-grip-lat-pulldown':'lat-pulldown','wide-legged-forward-fold':'seated-forward-fold','wide-push-up':'wide-grip-push-ups','wrist-extension':'db-reverse-wrist-curl','wrist-roller':'wrist-curl','zercher-squat':'front-squat','zottman-curl':'concentration-curl'};
 Object.entries(GY_ALI).forEach(([o,n])=>{if(!GY_BY[o]&&GY_BY[n])GY_BY[o]=GY_BY[n]});
 /* IDs antigos (free-exercise-db) → exercício atual. Mantém funcionando os treinos personalizados já salvos no perfil/Supabase. */
 const GY_OLD={'Pushups':'push-up','Incline_Push-Up':'incline-push-up','Push-Up_Wide':'wide-push-up','Push-Ups_With_Feet_Elevated':'decline-push-up','Dumbbell_Bench_Press':'dumbbell-bench-press','Incline_Dumbbell_Press':'incline-dumbbell-press','Dumbbell_Flyes':'dumbbell-fly','Barbell_Bench_Press_-_Medium_Grip':'bench-press','Butterfly':'pec-deck','Cable_Crossover':'cable-fly','Pullups':'pull-up','Chin-Up':'chin-up','Wide-Grip_Lat_Pulldown':'wide-grip-lat-pulldown','Seated_Cable_Rows':'seated-row','Bent_Over_Two-Dumbbell_Row':'dumbbell-bent-over-row','One-Arm_Dumbbell_Row':'one-arm-dumbbell-row','Bent_Over_Barbell_Row':'barbell-row','Barbell_Deadlift':'deadlift','Superman':'superman-hold','Face_Pull':'face-pull','Dumbbell_Shoulder_Press':'seated-dumbbell-press','Barbell_Shoulder_Press':'overhead-press','Side_Lateral_Raise':'lateral-raise','Front_Dumbbell_Raise':'front-raise','Reverse_Flyes':'rear-delt-fly','Dumbbell_Shrug':'dumbbell-shrug','Dumbbell_Bicep_Curl':'bicep-curl','Hammer_Curls':'hammer-curl','Concentration_Curls':'concentration-curl','Barbell_Curl':'ez-bar-curl','Standing_Biceps_Cable_Curl':'cable-curl','Bench_Dips':'bench-dip','Push-Ups_-_Close_Triceps_Position':'diamond-push-up','Triceps_Pushdown':'tricep-pushdown','Tricep_Dumbbell_Kickback':'tricep-kickback','Lying_Triceps_Press':'skull-crusher','Dumbbell_Tricep_Extension_-Pronated_Grip':'dumbbell-overhead-tricep-extension','Bodyweight_Squat':'bodyweight-squat','Goblet_Squat':'goblet-squat','Barbell_Squat':'squat','Dumbbell_Lunges':'walking-lunge','Dumbbell_Rear_Lunge':'reverse-lunge','Leg_Press':'leg-press','Leg_Extensions':'leg-extension','Lying_Leg_Curls':'lying-leg-curl','Dumbbell_Step_Ups':'step-up','Butt_Lift_Bridge':'glute-bridge','Single_Leg_Glute_Bridge':'single-leg-glute-bridge','Barbell_Hip_Thrust':'hip-thrust','Glute_Kickback':'donkey-kick','Step-up_with_Knee_Raise':'step-up','Romanian_Deadlift':'romanian-deadlift','Standing_Calf_Raises':'standing-calf-raise','Seated_Calf_Raise':'seated-calf-raise','Standing_Dumbbell_Calf_Raise':'calf-raise','Crunches':'crunch','Reverse_Crunch':'reverse-crunch','Plank':'plank','Side_Bridge':'side-plank','Dead_Bug':'dead-bug','Russian_Twist':'russian-twist','Air_Bike':'bicycle-crunch','Flutter_Kicks':'flutter-kick','Alternate_Heel_Touchers':'heel-tap','Cable_Crunch':'cable-crunch','Mountain_Climbers':'mountain-climber','Star_Jump':'jumping-jack','Rope_Jumping':'jump-rope','Fast_Skipping':'high-knees','Double_Leg_Butt_Kick':'fast-feet','Knee_Tuck_Jump':'burpee','Freehand_Jump_Squat':'jump-squat','Split_Jump':'skater-hop','Arm_Circles':'arm-circles','Shoulder_Circles':'arm-circles','Standing_Hip_Circles':'leg-swings-stretch','Knee_Circles':'worlds-greatest-stretch','Ankle_Circles':'wall-calf-stretch','Inchworm':'inchworm','Cat_Stretch':'cat-cow-stretch','Childs_Pose':'childs-pose','Hug_Knees_To_Chest':'childs-pose','Kneeling_Hip_Flexor':'kneeling-hip-flexor-stretch','Hamstring_Stretch':'hamstring-stretch','Seated_Floor_Hamstring_Stretch':'seated-forward-fold-stretch','On_Your_Side_Quad_Stretch':'standing-quad-stretch','Knee_Across_The_Body':'torso-twist-stretch','Standing_Gastrocnemius_Calf_Stretch':'wall-calf-stretch','Chest_And_Front_Of_Shoulder_Stretch':'doorway-chest-stretch','Triceps_Stretch':'cross-body-shoulder-stretch','Shoulder_Stretch':'cross-body-shoulder-stretch','Side_Neck_Stretch':'cross-body-shoulder-stretch','Standing_Lateral_Stretch':'torso-twist-stretch','Spinal_Stretch':'torso-twist-stretch','Upper_Back_Stretch':'cat-cow-stretch'};
 Object.entries(GY_OLD).forEach(([o,n])=>{if(!GY_BY[o])GY_BY[o]=GY_BY[n]});
+/* só os exercícios mais comuns ficaram no catálogo; os retirados apontam para o equivalente mais próximo (treinos salvos e IDs antigos continuam abrindo) */
+const GY_RM={"machine-chest-fly": "pec-deck", "smith-machine-bench-press": "chest-press-machine", "incline-dumbbell-fly": "pec-deck", "wide-grip-push-ups": "incline-push-ups", "banded-push-up": "knee-push-ups", "decline-push-up": "incline-push-ups", "db-pullover": "db-fly", "decline-bench-press-barbell": "chest-press-machine", "decline-bench-press": "chest-press-machine", "cable-chest-press": "chest-press-machine", "kettlebell-floor-press": "chest-press-machine", "band-assisted-pull-ups": "assisted-pull-ups", "bodyweight-good-morning": "deadlift", "shrug": "deadlift", "machine-back-extension": "back-extension", "reverse-tabletop-hold": "assisted-pull-ups", "locust-pose": "lat-pulldown", "v-bar-lat-pulldown": "assisted-pull-ups", "banded-standing-row": "chest-supported-machine-row", "neutral-grip-pull-ups": "assisted-pull-ups", "wide-grip-pull-ups": "assisted-pull-ups", "close-grip-pull-ups": "assisted-pull-ups", "hex-bar-deadlift": "deadlift", "dumbbell-deadlift": "deadlift", "kettlebell-deadlift": "deadlift", "sumo-deadlift": "deadlift", "reverse-plank": "back-extension", "straight-arm-pulldown": "lat-pulldown", "close-grip-lat-pulldown": "assisted-pull-ups", "reverse-grip-lat-pulldown": "assisted-pull-ups", "t-bar-row": "chest-supported-machine-row", "chest-supported-db-row": "chest-supported-machine-row", "cable-bent-over-row": "chest-supported-machine-row", "wide-grip-seated-cable-row": "chest-supported-machine-row", "one-arm-kettlebell-row": "chest-supported-machine-row", "one-arm-seated-cable-row": "chest-supported-machine-row", "smith-machine-shoulder-press": "machine-shoulder-press", "plate-loaded-lateral-raise": "lateral-raise", "seated-dumbbell-lateral-raise": "lateral-raise", "machine-reverse-fly": "rear-delt-fly", "cable-reverse-fly": "rear-delt-fly", "arnold-press": "machine-shoulder-press", "one-arm-kettlebell-shoulder-press": "machine-shoulder-press", "cable-front-raise": "dumbbell-front-raise", "cable-lateral-raise": "face-pull", "dumbbell-reverse-fly": "rear-delt-fly", "pike-push-ups": "rear-delt-fly", "upright-row": "ohp", "dumbbell-upright-row": "dumbbell-front-raise", "db-preacher-curl": "concentration-curl", "machine-preacher-curl": "seated-dumbbell-curl", "machine-bicep-curl": "concentration-curl", "kettlebell-curl": "preacher-curl", "spider-curl": "ez-bar-curl", "incline-db-curl": "preacher-curl", "cross-body-hammer-curl": "seated-dumbbell-curl", "cable-hammer-curl": "concentration-curl", "banded-overhead-press": "overhead-tricep-extension", "seated-dip-machine": "bench-dips", "assisted-dips": "bench-dips", "dumbbell-tricep-extension": "overhead-tricep-extension", "machine-triceps-extension": "tricep-pushdown", "v-bar-tricep-pushdown": "tricep-pushdown", "cable-tricep-kickback": "tricep-kickback", "cable-overhead-tricep-extension": "overhead-tricep-extension", "single-arm-tricep-pushdown": "tricep-pushdown", "ez-bar-lying-tricep-extension": "skull-crusher", "db-skull-crusher": "skull-crusher", "sit-ups": "bodyweight-squat", "kettlebell-goblet-lunge": "bodyweight-reverse-lunge", "kettlebell-reverse-lunge": "bodyweight-reverse-lunge", "banded-squat": "goblet-squat", "db-squat": "wall-sit", "db-goblet-squat": "bodyweight-squat", "smith-machine-squat": "bodyweight-squat", "banded-standing-curl": "seated-leg-curl", "wide-stance-leg-press": "leg-press", "banded-romanian-deadlift": "stiff-leg-deadlift", "barbell-lunge": "bodyweight-reverse-lunge", "side-lunge": "bodyweight-reverse-lunge", "cossack-squat": "bodyweight-squat", "front-squat": "goblet-squat", "split-squat": "bodyweight-reverse-lunge", "dumbbell-split-squat": "bodyweight-squat", "good-morning": "stiff-leg-deadlift", "hip-adduction": "leg-extension", "single-leg-press": "leg-press", "dumbbell-romanian-deadlift": "stiff-leg-deadlift", "single-leg-romanian-deadlift": "stiff-leg-deadlift", "scissor-kicks": "bodyweight-squat", "side-lying-hip-abduction": "hip-abduction", "standing-hip-abduction": "hip-abduction", "db-sumo-squat": "dumbbell-hip-thrust", "banded-clamshell": "hip-abduction", "kettlebell-hip-thrust": "dumbbell-hip-thrust", "banded-hip-thrust": "dumbbell-hip-thrust", "smith-machine-hip-thrust": "dumbbell-hip-thrust", "banded-fire-hydrant": "hip-abduction", "banded-glute-bridge": "dumbbell-hip-thrust", "single-leg-hip-thrust": "dumbbell-hip-thrust", "barbell-glute-bridge": "dumbbell-hip-thrust", "cable-pull-through": "romanian-deadlift", "kettlebell-swing": "glute-kickback", "smith-machine-calf-raise": "bodyweight-calf-raise", "donkey-calf-raise": "seated-calf-raise", "cross-body-crunch": "lying-leg-raise", "captains-chair-knee-raise": "lying-leg-raise", "bench-leg-pull-in": "lying-leg-raise", "dumbbell-side-bend": "hanging-knee-raise", "bear-plank-hold": "side-plank", "decline-crunch": "bicycle-crunch", "v-ups": "flutter-kicks", "hanging-leg-raise": "flutter-kicks", "banded-pallof-press": "hanging-knee-raise", "cable-pallof-press": "cable-crunch", "hollow-body-hold": "side-plank", "ab-wheel-rollout": "lying-leg-raise", "heel-touches": "russian-twist", "db-reverse-wrist-curl": "wrist-curl", "reverse-curl": "wrist-curl", "heel-flicks": "jump-squat", "bear-crawl": "jump-squat", "air-bike": "cycling", "box-jump": "cycling", "kneeling-wrist-stretch": "wall-hamstring-stretch", "leg-swing-front-to-back": "worlds-greatest-stretch", "lateral-leg-swing": "butterfly-stretch", "torso-twists": "downward-dog", "inchworm": "low-lunge", "happy-baby": "low-lunge", "seated-spinal-twist": "seated-forward-fold"};
+Object.entries(GY_RM).forEach(([o,n])=>{if(!GY_BY[o]&&GY_BY[n])GY_BY[o]=GY_BY[n]});
+Object.keys(GY_OLD).forEach(o=>{if(!GY_BY[o]&&GY_RM[GY_OLD[o]])GY_BY[o]=GY_BY[GY_RM[GY_OLD[o]]]});
+Object.keys(GY_ALI).forEach(o=>{if(!GY_BY[o]&&GY_RM[GY_ALI[o]])GY_BY[o]=GY_BY[GY_RM[GY_ALI[o]]]});
 /* treinos prontos: c = categoria (casa/academia/hiit/alo), l = nível (1 iniciante, 2 intermediário), r = descanso (s), it = [exercício, séries, repetições ou segundos] */
 const GY_PRE=[
  {id:'w-full-casa',n:'Corpo inteiro em casa',c:'casa',l:1,r:45,d:'Sem equipamento: pernas, peito, glúteos, lombar e core num treino equilibrado para começar.',it:[['bodyweight-squat',3,12],['incline-push-ups',3,10],['glute-bridge',3,12],['dead-bug',3,10],['superman',3,30],['plank',3,30]]},
@@ -3589,6 +3030,7 @@ const GY_PRE=[
  {id:'w-el-postura',n:'Elástico: postura e ombros',c:'elastico',l:1,r:40,d:'Leve e eficiente para quem passa o dia sentado: ombro posterior, costas e escápulas.',it:[['band-pull-apart',3,15],['face-pull',3,15],['cable-reverse-fly',3,15],['banded-standing-row',3,12],['straight-arm-pulldown',3,12],['cable-lateral-raise',2,15]]},
  {id:'w-el-full',n:'Elástico: corpo inteiro',c:'elastico',l:2,r:40,d:'Um treino completo só com o elástico: pernas, costas, peito, braços e core.',it:[['banded-squat',3,15],['lat-pulldown',3,12],['cable-fly',3,12],['seated-cable-row',3,12],['cable-pull-through',3,12],['cable-curl',3,12],['tricep-pushdown',3,12],['cable-pallof-press',3,10]]}
 ];
+GY_PRE.forEach(w=>{const sn=new Set();w.it=w.it.map(a=>[GY_RM[a[0]]||a[0]].concat(a.slice(1))).filter(a=>!sn.has(a[0])&&sn.add(a[0]))});
 /* EQUIPAMENTOS: cada exercício precisa de um aparelho (código do catálogo) e, às vezes, de algo a mais (GY_REQ: banco, barra fixa, paralelas, outros).
    gyAllow(x, aparelhos) diz se dá para fazer com o conjunto de aparelhos marcado. Os treinos prontos e as recomendações usam só GY_OWNK (o que você tem:
    peso corporal e itens da casa, mini bands, halteres, barra, anilhas, kettlebell, corda, bike, banco reto); o assistente de séries usa o
@@ -3643,11 +3085,14 @@ function gySug(p){const y=gyD(p);if(y.pg){const nw=awNextW(y);if(nw)return nw}
 /* ---------- peças visuais ---------- */
 /* RepDB: <id>-start.webp e <id>-peak.webp (2 poses) ou <id>-main.webp (pose única); i = 0 (início) ou 1 (pico) */
 const gyFile=(id,i)=>{const x=GY_BY[id]||{id,i:''};return x.id+'-'+(x.i==='m'?'main':i?'peak':'start')+'.webp'};
-const gyImg=(id,i,b)=>(b||(GY_LOCAL?GY_LOC:GY_CDN))+gyFile(id,i);
-const gyFb=(id,i)=>(GY_LOCAL?[GY_CDN,GY_CDN2]:[GY_CDN2]).map(b=>b+gyFile(id,i));   /* alternativas se a 1ª falhar */
+const gyImg=(id,i,b)=>(b||(gyLoc()?GY_LOC:GY_CDN))+gyFile(id,i);
+const GY_CDN3='https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/',GY_CDN4='https://raw.githubusercontent.com/RepDB/exercise-dataset/main/images/flat/';
+const gyFb=(id,i)=>{const f=gyFile(id,i),f2=f.replace(/(^|-)db(?=-)/g,'$1dumbbell'),B=(gyLoc()?[GY_CDN,GY_CDN2]:[GY_CDN2]).concat([GY_CDN3,GY_CDN4]),u=B.map(b=>b+f);if(f2!==f)u.push(GY_CDN+f2,GY_CDN3+f2);return u};   /* alternativas se a 1ª falhar */   /* alternativas se a 1ª falhar */
 const gyK=(id,k)=>(GY_BY[id]||{id}).id+':'+k;
 /* se o quadro falhar, tenta uma vez a fonte reserva; se falhar de novo, remove a <img> (fica o ícone / os quadros restantes) */
-function gyErr(im){const l=(im.dataset.fb||'').split('|').filter(Boolean);if(l.length){im.dataset.fb=l.slice(1).join('|');im.src=l[0]}else{const p=im.parentNode;im.remove();if(p)gyChk(p)}}
+/* vigia: imagem que passa de 6 s sem carregar tenta a próxima fonte (conexão que trava não deixa a tela em branco) */
+setInterval(()=>{const now=Date.now();document.querySelectorAll('.gyan img:not([data-ok])').forEach(im=>{const t=+im.dataset.t||0;if(!t){im.dataset.t=now;return}if(now-t>6000&&!im.complete){im.dataset.t=now;gyErr(im)}})},2000);
+function gyErr(im){const l=(im.dataset.fb||'').split('|').filter(Boolean);if(l.length){im.dataset.fb=l.slice(1).join('|');im.src=l[0]}else{const p=im.parentNode;im.remove();if(p){if(!p.querySelector('img[data-ok]'))p.classList.add('ko');gyChk(p)}}}
 /* quadro carregado: some o ícone; a animação só começa quando TODOS os quadros estão prontos (evita piscar com quadro faltando) */
 function gyLd(im){const p=im.parentNode;im.dataset.ok=1;p.classList.add('ok');gyChk(p)}
 function gyChk(p){if(!p.classList.contains('an')||p.classList.contains('rdy'))return;const L=p.querySelectorAll('img');
@@ -3740,7 +3185,7 @@ const GY_MU={abductors:'Abdutores',adductors:'Adutores',anterior_deltoid:'Ombro 
 let gyRDp=null;
 function gyRD(){if(gyRDp)return gyRDp;gyRDp=fetch('exercicios-pt.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).catch(e=>{gyRDp=null;throw e});return gyRDp}
 /* ícone do músculo: ex/m/ (local) → CDN */
-const gyMuImg=k=>{const f=k.replace(/_/g,'-')+'.webp',fb=(GY_LOCAL?[GY_RB+'images/muscles/'+f,GY_RB2+'images/muscles/'+f]:[GY_RB2+'images/muscles/'+f]).join('|');return `<img src="${GY_LOCAL?GY_LOC+'m/'+f:GY_RB+'images/muscles/'+f}" data-fb="${fb}" alt="" loading="lazy" decoding="async" onerror="gyMuErr(this)" style="width:76px;height:76px;border-radius:8px;background:#fff;object-fit:contain;display:block">`};
+const gyMuImg=k=>{const f=k.replace(/_/g,'-')+'.webp',fb=(gyLoc()?[GY_RB2+'images/muscles/'+f,GY_RB+'images/muscles/'+f]:[GY_RB+'images/muscles/'+f]).join('|');return `<img src="${gyLoc()?GY_LOC+'m/'+f:GY_RB2+'images/muscles/'+f}" data-fb="${fb}" alt="" loading="lazy" decoding="async" onerror="gyMuErr(this)" style="width:76px;height:76px;border-radius:8px;background:#fff;object-fit:contain;display:block">`};
 function gyMuErr(im){const l=(im.dataset.fb||'').split('|').filter(Boolean);if(l.length){im.dataset.fb=l.slice(1).join('|');im.src=l[0]}else im.style.visibility='hidden'}
 function gyXMore(id){const el=$('#gx-more');if(!el||el.dataset.id!==id)return;
   gyRD().then(m=>{const e=$('#gx-more');if(!e||e.dataset.id!==id)return;const r=m[id];if(!r){e.innerHTML='';return}
@@ -3859,8 +3304,15 @@ function awWrap(a,f,it){const ok=id=>GY_BY[id]&&awLimOk(GY_BY[id],a.lim),k=['pei
   it.forEach(x=>{(GY_COOL[awGrp(GY_BY[x[0]])]||[]).forEach(id=>{if(!seen.has(id)&&ok(id)&&c.length<4){seen.add(id);c.push([id,1,30,5])}})});
   return a.warm?[...w,...it,...c]:it}
 const awIsMain=it=>it[3]==null;
+/* divisão escolhida pelo usuário: fb = full body (corpo inteiro em todos os dias); ab, abc, abcde = uma letra por foco, repetindo em ciclo pelos dias. Automática = escolha do personal. */
+const GY_SPL={fb:['corpo'],ab:['sup','inf'],abc:['peito','costas','pernas'],abcde:['peito','costas','pernas','ombros','core']};
+const GY_SPN=[['auto','Automática (o personal escolhe)'],['fb','Full body (corpo inteiro)'],['ab','AB (superior / inferior)'],['abc','ABC (peito / costas / pernas)'],['abcde','ABCDE (peito / costas / pernas / ombros / abdômen)']];
+const awSpOn=a=>!!(a.split&&GY_SPL[a.split]&&a.goal!=='cond'&&a.dow.length>1);
+const awSpL=a=>(GY_SPN.find(x=>x[0]===a.split)||[0,''])[1].split(' (')[0];
+const awSpTxt=a=>{if(!awSpOn(a))return'';const k=GY_SPL[a.split].length,n=a.dow.length;return 'Divisão '+awSpL(a)+' escolhida por você'+(a.split==='fb'?': corpo inteiro em todos os treinos.':', repetida em ciclo pelos seus '+n+' dias'+(n<k?' (como são menos dias que treinos, as sessões seguem em rodízio, sem dia fixo para as últimas)':'')+'.')};
 function awFocos(a){const n=a.dow.length,L=+a.lvl,g=a.goal,f=a.foco;let b;
   if(n===1)return[f];
+  if(awSpOn(a)){const q=GY_SPL[a.split],m=Math.max(n,q.length);return Array.from({length:m},(_,i)=>q[i%q.length])}
   if(g==='mob')return a.dow.map((_,i)=>f==='corpo'?(i%2?'inf':'sup'):f);
   if(g==='hip'||g==='for'){b=n===2?['corpo','corpo']:n===3?(L===1?['corpo','corpo','corpo']:['peito','costas','pernas']):n===4?['sup','inf','sup','inf']:n===5?['peito','costas','pernas','ombros','core']:['peito','costas','pernas','ombros','pernas','core'];
     if(f!=='corpo')b=n===2?['corpo',f]:b.map((x,i)=>i===n-1?f:x)}
@@ -3868,12 +3320,12 @@ function awFocos(a){const n=a.dow.length,L=+a.lvl,g=a.goal,f=a.foco;let b;
   return b}
 function awPlan(a){const fs=awFocos(a),ses=[],fam=new Map(),min=a.warm?4:0;
   fs.forEach((f,i)=>{const av=fam.get(f)||new Set(),r=awGen({...a,foco:f,dur:Math.max(10,a.dur-min)},av);if(!r)return;
-    r.it.forEach(x=>av.add(awFam(x[0])));fam.set(f,av);ses.push({f,l:String.fromCharCode(65+i),it:awWrap(a,f,r.it),rest:r.rest})});
+    r.it.forEach(x=>av.add(awFam(x[0])));fam.set(f,av);ses.push({f,l:String.fromCharCode(65+(awSpOn(a)&&a.split!=='fb'?i%GY_SPL[a.split].length:i)),it:awWrap(a,f,r.it),rest:r.rest})});
   return ses.length===fs.length?ses:null}
 const awSets=ses=>{const m={};ses.forEach(s=>s.it.filter(awIsMain).forEach(x=>{const g=awGrp(GY_BY[x[0]]);m[g]=(m[g]||0)+x[1]}));return m};
 function awWhy(a,ses){const n=a.dow.length,L=+a.lvl,g=a.goal,p=profile(),out=[],DN=['dom','seg','ter','qua','qui','sex','sáb'];
   out.push(({hip:'<b>Hipertrofia:</b> séries de 8–12 repetições, descanso de cerca de 60 s e carga que leve você perto da falha, sempre com boa técnica.',for:'<b>Força:</b> poucas repetições (4–8), mais séries e descanso longo (~90 s), priorizando exercícios que usam vários músculos.',emag:'<b>Emagrecimento:</b> força com descanso curto (~30 s) mais cardio no começo e no fim, para manter o gasto de calorias alto. Combine com uma alimentação adequada.',res:'<b>Resistência:</b> 15–20 repetições com descanso curto (30 s) para ganhar fôlego muscular.',cond:'<b>Condicionamento:</b> intervalos de esforço forte (30–45 s) com descanso curto (20 s).',mob:'<b>Mobilidade:</b> alongamentos e movimentos suaves de 30–45 s, respirando fundo e sem dor.',saude:'<b>Saúde geral:</b> treino de corpo todo com volume moderado (2 séries de 12) para criar o hábito.'})[g]);
-  out.push('<b>Divisão ('+n+'×/semana):</b> '+(n===1?'um único treino completo.':ses.map((s,i)=>DN[a.dow[i]]+': '+s.l+' · '+awFL(s.f)).join(' · ')+'. '+(n===2?'Corpo inteiro duas vezes: cada músculo é treinado 2× por semana.':n===3&&L===1?'Três treinos de corpo inteiro com um dia de descanso entre eles.':n===3?'Peito, costas e pernas em dias separados: volume alto por grupo, com 48 h de recuperação.':n===4?'Superior e inferior duas vezes: cada grupo 2× por semana.':'Divisão por grupos com dias dedicados ao seu foco.')));
+  out.push('<b>Divisão ('+n+'×/semana):</b> '+(n===1?'um único treino completo.':ses.map((s,i)=>(DN[a.dow[i]]||'rodízio')+': '+s.l+' · '+awFL(s.f)).join(' · ')+'. '+(awSpTxt(a)||(n===2?'Corpo inteiro duas vezes: cada músculo é treinado 2× por semana.':n===3&&L===1?'Três treinos de corpo inteiro com um dia de descanso entre eles.':n===3?'Peito, costas e pernas em dias separados: volume alto por grupo, com 48 h de recuperação.':n===4?'Superior e inferior duas vezes: cada grupo 2× por semana.':'Divisão por grupos com dias dedicados ao seu foco.'))));
   const m=awSets(ses),nm={pei:'Peito',cos:'Costas',omb:'Ombros',bic:'Bíceps',tri:'Tríceps',per:'Pernas',glu:'Glúteos',pan:'Panturrilhas',abd:'Abdômen',ant:'Antebraço',car:'Cardio'},ch=Object.entries(m).filter(e=>e[0]!=='car').sort((x,y)=>y[1]-x[1]).map(e=>'<span class="px-1.5 py-0.5 rounded-full border border-line text-[11px]">'+(nm[e[0]]||e[0])+' '+e[1]+'</span>').join(' ');
   if(ch&&g!=='mob')out.push('<b>Séries por semana em cada grupo:</b> '+ch);
   out.push(g==='mob'?'<b>Progressão:</b> sem carga: aumente a amplitude aos poucos, sem dor.':'<b>Progressão em ciclos de 4 semanas:</b> semana 2 (+1 repetição), semana 3 (+1 série), semana 4 (descarga: −1 série). Depois de cada sessão você marca <i>leve, na medida ou pesado</i> e eu ajusto as repetições da próxima.');
@@ -3897,7 +3349,7 @@ function awFb(v){const y=gyD(),pg=y.pg,b=$('#aw-fb');if(!pg){return}pg.fb=(pg.fb
 const awOpts=(L,v)=>L.map(o=>`<option value="${o[0]}" ${String(v)===String(o[0])?'selected':''}>${o[1]}</option>`).join('');
 const AW_DN=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 function awOpen(){const y=gyD(),d=y.aw||{};
-  S.aw={step:1,goal:d.goal||'hip',foco:d.foco||'corpo',lvl:d.lvl||'2',dur:d.dur||45,eq:Array.isArray(d.eq)&&d.eq.length?d.eq.filter(k=>k!=='polia'):GY_OWNK.slice(),lim:Array.isArray(d.lim)?d.lim.slice():[],
+  S.aw={step:1,goal:d.goal||'hip',foco:d.foco||'corpo',split:GY_SPL[d.split]?d.split:'auto',lvl:d.lvl||'2',dur:d.dur||45,eq:Array.isArray(d.eq)&&d.eq.length?d.eq.filter(k=>k!=='polia'):GY_OWNK.slice(),lim:Array.isArray(d.lim)?d.lim.slice():[],
    dow:Array.isArray(d.dow)&&d.dow.length?d.dow.slice():[1,3,5],warm:d.warm!==false,ses:[],cur:0,sw:null,apply:true,name:''};
   openModal('<div id="aw-root"></div>','max-w-lg');awRender()}
 function awCard(){const y=gyD(),pg=y.pg;
@@ -3917,6 +3369,7 @@ function awRender(){const a=S.aw,box=$('#aw-root');if(!box)return;
     box.innerHTML=`<h2 class="font-display text-3xl font-bold leading-tight">Personal virtual</h2><p class="text-sm text-zinc-400 mb-3">Vou fazer algumas perguntas e montar o seu programa. Antes de salvar você confere tudo e pode trocar qualquer exercício.</p>
      <div class="space-y-3"><label class="block text-sm">Qual é o seu objetivo?<select onchange="S.aw.goal=this.value" class="${IN} mt-1">${awOpts(GY_GOALS,a.goal)}</select></label>
       <label class="block text-sm">Alguma região é prioridade?<select onchange="S.aw.foco=this.value" class="${IN} mt-1">${awOpts(GY_FOCO,a.foco)}</select></label>
+      <label class="block text-sm">Divisão do treino<select onchange="S.aw.split=this.value;awRender()" class="${IN} mt-1">${awOpts(GY_SPN,a.split)}</select>${awSpOn(a)?`<span class="block text-[11px] text-zinc-500 mt-1">${a.split==='fb'?'Corpo inteiro em todos os dias.':'Um grupo por dia, em ciclo. A prioridade acima não se aplica quando você escolhe a divisão.'}${a.dow.length<GY_SPL[a.split].length?' Com '+a.dow.length+' dia'+(a.dow.length===1?'':'s')+', as sessões que sobram entram em rodízio.':''}</span>`:a.split!=='auto'&&a.dow.length===1?'<span class="block text-[11px] text-zinc-500 mt-1">Com 1 dia por semana o treino é sempre uma série única.</span>':a.split!=='auto'&&a.goal==='cond'?'<span class="block text-[11px] text-zinc-500 mt-1">No HIIT a divisão não se aplica.</span>':''}</label>
       <div class="grid grid-cols-2 gap-3"><label class="block text-sm">Experiência<select onchange="S.aw.lvl=this.value" class="${IN} mt-1">${awOpts([['1','Iniciante'],['2','Intermediário'],['3','Avançado']],a.lvl)}</select></label>
        <label class="block text-sm">Tempo por treino<select onchange="S.aw.dur=+this.value" class="${IN} mt-1">${awOpts([[20,'20 min'],[30,'30 min'],[45,'45 min'],[60,'60 min']],a.dur)}</select></label></div>
       <div><div class="text-sm mb-1.5">Em quais dias da semana você pode treinar? <span class="text-xs text-zinc-500">(${a.dow.length} dia${a.dow.length===1?'':'s'})</span></div><div class="flex gap-1.5">${AW_DN.map((n,i)=>`<button onclick="awDow(${i})" class="flex-1 py-2 rounded-lg border text-xs font-semibold ${a.dow.includes(i)?'border-neon text-neon bg-neon/10':'border-line text-zinc-400'}">${n}</button>`).join('')}</div></div>
@@ -3954,9 +3407,9 @@ function awEqSet(m){S.aw.eq=m==='own'?GY_OWNK.slice():m==='corp'?['corp']:GY_EQK
 function awLim(k,on){const a=S.aw,s=new Set(a.lim);on?s.add(k):s.delete(k);a.lim=[...s];awRender()}
 function awDow(i){const a=S.aw,s=new Set(a.dow);if(s.has(i)){if(s.size<=1){toast('Escolha ao menos um dia');return}s.delete(i)}else{if(s.size>=6){toast('Máximo de 6 dias: descanse ao menos um');return}s.add(i)}a.dow=[1,2,3,4,5,6,0].filter(d=>s.has(d));awRender()}
 function awBuild(){const a=S.aw;if(!a.eq.length){toast('Marque ao menos um aparelho (ou "Só corpo")');return}
-  const y=gyD();y.aw={goal:a.goal,foco:a.foco,lvl:a.lvl,dur:a.dur,eq:a.eq.slice(),lim:a.lim.slice(),dow:a.dow.slice(),warm:a.warm};gySave();
+  const y=gyD();y.aw={goal:a.goal,foco:a.foco,split:a.split,lvl:a.lvl,dur:a.dur,eq:a.eq.slice(),lim:a.lim.slice(),dow:a.dow.slice(),warm:a.warm};gySave();
   const ses=awPlan(a);if(!ses){toast('Poucos exercícios compatíveis com esses aparelhos e cuidados. Marque mais opções.');return}
-  a.ses=ses;a.cur=0;a.why=awWhy(a,ses);a.name=(awGS(a.goal)+' · '+a.dow.length+'×/semana').slice(0,40);if(a.dow.length===1)a.name=(awGS(a.goal)+' · '+awFL(a.foco)+' · '+a.dur+' min').slice(0,40);a.step=2;awRender()}
+  a.ses=ses;a.cur=0;a.why=awWhy(a,ses);a.name=(awGS(a.goal)+' · '+(awSpOn(a)?awSpL(a).replace(' (corpo inteiro)','')+' · ':'')+a.dow.length+'×/semana').slice(0,40);if(a.dow.length===1)a.name=(awGS(a.goal)+' · '+awFL(a.foco)+' · '+a.dur+' min').slice(0,40);a.step=2;awRender()}
 function awRegen(){const a=S.aw,ses=awPlan(a);if(!ses){toast('Não consegui montar outra opção');return}a.ses=ses;a.cur=Math.min(a.cur,ses.length-1);a.why=awWhy(a,ses);awRender();toast('Nova opção montada')}
 function awSet(i,k,v){S.aw.ses[S.aw.cur].it[i][k]=Math.min(k===1?10:999,Math.max(1,Math.round(+v)||1))}
 function awSwap(i){S.aw.sw=i;S.aw.step=3;awRender()}
@@ -3968,8 +3421,8 @@ function awSave(){const a=S.aw,n=(a.name||'').trim();if(!n){toast('Dê um nome')
   if(y.pg&&!confirm('Isso substitui o programa atual do personal virtual (as sessões antigas dele serão trocadas). Continuar?'))return;
   if(y.pg)y.cus=y.cus.filter(w=>w.pg!==y.pg.id);
   const pid='pg'+Date.now().toString(36),ids=[];
-  a.ses.forEach((s,i)=>{const id=pid+'_'+i;ids.push(id);y.cus.unshift({id,n:'Personal · '+s.l+' — '+awFL(s.f),c:'meus',l:L,r:s.rest,d:'Sessão '+s.l+' do programa "'+n+'" ('+AW_DN[a.dow[i]]+').',it:s.it.map(x=>x.slice()),pg:pid,ses:i})});
-  y.pg={id:pid,n,goal:a.goal,foco:a.foco,lvl:a.lvl,dur:a.dur,eq:a.eq.slice(),lim:a.lim.slice(),days:a.dow.slice(),warm:a.warm,t0:Date.now(),ids,off:0,fb:[],why:a.why};
+  a.ses.forEach((s,i)=>{const id=pid+'_'+i;ids.push(id);y.cus.unshift({id,n:'Personal · '+s.l+' — '+awFL(s.f),c:'meus',l:L,r:s.rest,d:'Sessão '+s.l+' do programa "'+n+'" ('+(AW_DN[a.dow[i]]||'em rodízio')+').',it:s.it.map(x=>x.slice()),pg:pid,ses:i})});
+  y.pg={id:pid,n,goal:a.goal,foco:a.foco,split:a.split,lvl:a.lvl,dur:a.dur,eq:a.eq.slice(),lim:a.lim.slice(),days:a.dow.slice(),warm:a.warm,t0:Date.now(),ids,off:0,fb:[],why:a.why};
   if(a.apply){const p=profile();p.rem=p.rem&&p.rem.d?p.rem:{on:false,t:'18:00',d:[],w:true,set:1};p.rem.d=a.dow.slice();p.rem.m={};a.dow.forEach(d=>{p.rem.m[d]='g'})}
   gySave();closeModal();render();toast('Programa criado');setTimeout(awProg,350)}
 /* ---------- execução guiada ---------- */
@@ -4064,39 +3517,23 @@ function gySwapUI(){const g=S.gy;if(!g)return;if($('#gy-swp')){gySwClose();retur
   const gp=$('#gyp');if(gp)gp.appendChild(el);lucide.createIcons()}
 function gySwap(id){const g=S.gy;if(!g||g.swi==null)return;const nx=GY_BY[id];if(!nx)return;
   if(!g._cl){g.w=Object.assign({},g.w,{it:g.w.it.map(a=>a.slice())});g._cl=1}
-  g.w.it[g.swi][0]=nx.id;g.sw=(g.sw||0)+1;g.swi=null;gySwClose();g.ld=null;gyLdInit(g);gyPre();g.vk='';gyPaint();toast('Trocado por '+nx.n);gyVozSay('Exercício trocado: '+nx.n)}
+  g.w.it[g.swi][0]=nx.id;g.sw=(g.sw||0)+1;g.swi=null;gySwClose();g.ld=null;gyLdInit(g);gyPre();g.vk='';gyPaint();toast('Trocado por '+nx.n)}
 
-/* ---------- instruções por voz (síntese de voz do aparelho, em português do Brasil) ---------- */
-const gyVozOn=()=>{try{return localStorage.getItem('gyVoz')!=='0'}catch(e){return true}};
-let _vozV;
-function gyVozVoice(){const vs=(window.speechSynthesis&&speechSynthesis.getVoices())||[];if(_vozV&&vs.includes(_vozV))return _vozV;
-  const br=vs.filter(v=>/^pt[-_]BR/i.test(v.lang)),pref=/luciana|francisca|google|maria|camila|thalita/i;
-  _vozV=br.find(v=>pref.test(v.name))||br[0]||vs.find(v=>/^pt/i.test(v.lang))||null;return _vozV}
-if(window.speechSynthesis)try{speechSynthesis.onvoiceschanged=()=>{_vozV=null}}catch(e){}
-function gyVozStop(){try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}}
-function gyVozSay(t){if(!t||!gyVozOn()||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;
-  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.rate=1;u.pitch=1;u.volume=1;const v=gyVozVoice();if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
-const gyTip1=x=>{const t=(typeof gyTip==='function'?gyTip(x):'')||'',f=t.split(/(?<=[.!?])\s/)[0]||'';return f.length>150?f.slice(0,147)+'…':f};
-/* o que falar em cada momento: 'start' = abertura; 'prep'/'work'/'rest' = fases (gyGo) */
-function gyVoz(ph){if(!gyVozOn())return;const g=S.gy;if(!g)return;const{it,x}=gyCur(),nx=g.w.it[g.i+1],t=x.t==='t';let s='';
-  if(ph==='start')s=`Treino ${g.w.n}. Primeiro: ${x.n}.`;
-  else if(ph==='prep')s=(g.s===1?x.n+'. ':'')+'Prepare-se.';
-  else if(ph==='work')s=(g.s===1&&!(g.i===0)?x.n+'. ':'')+(it[1]>1?`Série ${g.s} de ${it[1]}. `:'')+(t?`${it[2]} segundos.`:`${it[2]} repetições.`)+(g.ld&&g.ld.hasKg&&g.ld.kg>0?` Carga: ${gyLdFmt(g.ld.kg).replace(' kg',' quilos')}.`:'');
-  else if(ph==='rest'){const r=it[3]!=null?it[3]:g.w.r;
-    if(g.s<it[1])s=`Descanse. Próxima: série ${g.s+1} de ${it[1]}.`;
-    else if(nx){const n2=GY_BY[nx[0]];s=`Descanse. Próximo exercício: ${n2.n}.`+(r>=25?' '+gyTip1(n2):'')}
-    else s='Descanse.'}
-  gyVozSay(s)}
-function gyVozTog(){let on=!gyVozOn();try{localStorage.setItem('gyVoz',on?'1':'0')}catch(e){}if(!on)gyVozStop();gyVozIcon();if(on)gyVozSay('Voz ativada.');else toast('Voz desativada')}
-function gyVozIcon(){const b=$('#gy-vz');if(!b)return;const on=gyVozOn();b.innerHTML=`<i data-lucide="${on?'volume-2':'volume-x'}" class="w-5 h-5"></i>`;b.style.color=on?'':'#71717a';b.setAttribute('aria-pressed',on);if(window.lucide)lucide.createIcons()}
-function gyVozFim(ok){if(!gyVozOn())return;setTimeout(()=>gyVozSay(ok?'Treino concluído. Parabéns!':'Treino encerrado.'),900)}
-
+/* ---------- músculo trabalhado (botão do topo da execução): figura do corpo com o músculo destacado, principais e secundários em linhas que rolam ---------- */
+function gyMuRows(r){const row=(ls,t)=>ls.length?`<div><div class="text-[11px] uppercase tracking-wider text-neon mb-1.5">${t}</div><div class="chips flex gap-2 overflow-x-auto pb-1.5" style="-webkit-overflow-scrolling:touch;scrollbar-width:thin">${ls.map(k=>`<div class="shrink-0 text-center" style="width:76px">${gyMuImg(k)}<div class="text-[10px] leading-tight mt-1 text-zinc-300">${GY_MU[k]||k}</div></div>`).join('')}</div></div>`:'';return `<div class="space-y-3">${row(r.p,'Principais')}${row(r.s,'Secundários')}</div>`}
+function gyMuUI(){const g=S.gy;if(!g)return;if($('#gy-mup')){$('#gy-mup').remove();return}
+  const{it,x:cx}=gyCur(),nx=g.w.it[g.i+1],x=g.ph==='rest'?(g.s<it[1]?cx:(nx?GY_BY[nx[0]]:cx)):cx,el=document.createElement('div');
+  el.id='gy-mup';el.className='absolute inset-0 z-10 bg-black/55 flex items-center justify-center p-5';el.setAttribute('onclick','if(event.target===this)this.remove()');
+  el.innerHTML=`<div class="w-full max-w-sm rounded-2xl bg-panel border border-line p-4 max-h-full overflow-y-auto"><div class="flex items-center gap-2"><div class="flex-1 min-w-0"><div class="text-[11px] uppercase tracking-wider text-neon">Músculos trabalhados</div><div class="font-display text-xl font-bold leading-tight">${esc(x.n)}</div></div><button onclick="$('#gy-mup').remove()" aria-label="Fechar" class="shrink-0 w-8 h-8 rounded-full border border-line grid place-items-center text-zinc-400"><i data-lucide="x" class="w-4 h-4"></i></button></div>
+   <div id="gy-mubody" data-id="${x.id}" class="mt-3 text-sm text-zinc-400">Grupo principal: <b class="text-zinc-200">${GY_G[x.g]}</b>${x.s?`<br>Também trabalha: ${esc(x.s)}`:''}<div class="text-xs text-zinc-500 mt-2">Carregando as figuras…</div></div></div>`;
+  const gp=$('#gyp');if(gp)gp.appendChild(el);lucide.createIcons();
+  gyRD().then(m=>{const b=$('#gy-mubody');if(!b||b.dataset.id!==x.id)return;const r=m[x.id];if(r)b.innerHTML=gyMuRows(r)}).catch(()=>{const b=$('#gy-mubody');if(b)b.lastElementChild.textContent='As figuras precisam do arquivo exercicios-pt.json.'})}
 /* ---------- uso offline: baixa as ilustrações e os textos para o cache do app (andou-ex), que o sw.js serve sem internet ---------- */
 const GY_EXC='andou-ex';let gyOffCancel=false,gyOffBusy=false;
 async function gyOffUrls(all){await GY_LOCALP;const base=GY_LOCAL?GY_LOC:GY_CDN;let ids;
   if(all)ids=GY_EX.map(x=>x.id);else{const set=new Set();GY_PRE.forEach(w=>w.it.forEach(a=>set.add(a[0])));try{(gyD(profile()).cus||[]).forEach(w=>w.it.forEach(a=>set.add(a[0])))}catch(e){}ids=[...set].filter(i=>GY_BY[i]).map(i=>GY_BY[i].id)}
   const u=[];ids.forEach(id=>gyFr(id).forEach(k=>u.push(gyImg(id,k,base))));
-  const mb=GY_LOCAL?GY_LOC+'m/':GY_RB+'images/muscles/';Object.keys(GY_MU).forEach(k=>u.push(mb+k.replace(/_/g,'-')+'.webp'));
+  const mb=GY_LOCAL?GY_LOC+'m/':GY_RB2+'images/muscles/';Object.keys(GY_MU).forEach(k=>u.push(mb+k.replace(/_/g,'-')+'.webp'));
   u.push('exercicios-pt.json');return[...new Set(u)]}
 async function gyOffCount(){try{const c=await caches.open(GY_EXC);return(await c.keys()).length}catch(e){return 0}}
 async function gyOffUI(){
@@ -4155,14 +3592,14 @@ function gyStart(id){if(S.gy)return;const w=gyWo(id);if(!w)return;
   if(woBusy()){toast('Finalize o treino de pedal antes');return}
   if(S.mr&&S.mr.ph!=='lobby'){toast('Saia da sala da Maratona antes');return}
   closeModal(true);S.gy={w,i:0,s:1,ph:'prep',first:true,end:Date.now()+5000,rem:0,paused:false,t0:Date.now(),last:Date.now(),work:0,rest:0,kc:0,sets:0,vk:'',cn:0};
-  wakeOn();gyMount();clearInterval(gyT);gyT=setInterval(gyTick,250);gyPreWo(w);gyPre();gyPaint();sfx('count');gyVoz('start')}
+  wakeOn();gyMount();clearInterval(gyT);gyT=setInterval(gyTick,250);gyPreWo(w);gyPre();gyPaint();sfx('count')}
 function gyMount(){let el=$('#gyp');if(!el){el=document.createElement('div');el.id='gyp';document.body.appendChild(el)}
   el.className='fixed inset-0 z-[55] bg-ink flex flex-col';el.style.cssText='padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)';
   el.innerHTML=`<div class="shrink-0 px-3 py-2 border-b border-line flex items-center gap-2"><button onclick="gyQuit()" aria-label="Encerrar treino" class="p-2 rounded-lg border border-line text-zinc-300"><i data-lucide="x" class="w-5 h-5"></i></button>
    <div class="flex-1 min-w-0"><div id="gy-c" class="text-xs text-zinc-400 truncate text-center"></div>${gyTimeline()}</div>
    <button id="gy-sw" onclick="gySwapUI()" aria-label="Trocar exercício" class="p-2 rounded-lg border border-line text-zinc-300"><i data-lucide="repeat" class="w-5 h-5"></i></button>
-   <button id="gy-vz" onclick="gyVozTog()" aria-label="Voz" class="p-2 rounded-lg border border-line text-zinc-300"></button>
-   <button id="gy-pb" onclick="gyPause()" aria-label="Pausar" class="p-2 rounded-lg border border-line text-zinc-300"></button></div><div id="gyb" class="flex-1 min-h-0 overflow-hidden relative"></div>`;gyVozIcon()}
+   <button id="gy-mu" onclick="gyMuUI()" aria-label="Músculos trabalhados" class="p-2 rounded-lg border border-line text-zinc-300"><i data-lucide="accessibility" class="w-5 h-5"></i></button>
+   <button id="gy-pb" onclick="gyPause()" aria-label="Pausar" class="p-2 rounded-lg border border-line text-zinc-300"></button></div><div id="gyb" class="flex-1 min-h-0 overflow-hidden relative"></div>`}
 /* Linha do tempo do treino: um círculo por exercício, ligados por linhas que vão enchendo de branco conforme as séries são feitas (atualizada em gyPaint) */
 function gyTimeline(){const n=S.gy.w.it.length,d=n>14?9:n>10?11:14;
   return `<div id="gy-tl" class="flex items-center mt-2 px-1" aria-hidden="true">${S.gy.w.it.map((it,k)=>`<div class="gy-dot" style="flex:none;width:${d}px;height:${d}px;border-radius:50%;border:2px solid #52525b;background:transparent;transition:background .45s ease,border-color .45s ease,transform .45s ease"></div>`+(k<n-1?`<div class="bg-line" style="flex:1 1 0;min-width:4px;height:3px;border-radius:2px;overflow:hidden"><div class="gy-fill" style="height:100%;width:0%;background:#fff;transition:width .6s ease"></div></div>`:'')).join('')}</div>`}
@@ -4174,7 +3611,7 @@ const gyCur=()=>{const g=S.gy,it=g.w.it[g.i];return{it,x:GY_BY[it[0]]}};
 const gyQ=[],gyPend=new Set();let gyQn=0;
 function gyLoad(id,k,first){if(!GY_BY[id])return;const key=gyK(id,k);if(GY_LOADED.has(key)||gyPend.has(key))return;gyPend.add(key);first?gyQ.unshift([id,k]):gyQ.push([id,k]);gyPump()}
 function gyPump(){while(gyQn<4&&gyQ.length){const[id,k]=gyQ.shift();gyQn++;
-  const done=ok=>{if(ok)GY_LOADED.add(gyK(id,k));gyPend.delete(gyK(id,k));gyQn--;gyPump()},fb=gyFb(id,k).slice(),im=new Image();
+  const done=ok=>{if(ok)GY_LOADED.add(gyK(id,k));gyPend.delete(gyK(id,k));gyQn--;gyPump()},fb=gyFb(id,k).slice(),im=new Image();im.crossOrigin='anonymous';
   im.onload=()=>done(true);im.onerror=()=>{const u=fb.shift();if(u){im.src=u}else done(false)};im.src=gyImg(id,k)}}
 /* próximo(s) exercício(s) do treino em andamento: o atual e os 2 seguintes, para a troca de exercício ser instantânea */
 function gyPre(){const g=S.gy;if(!g)return;[0,1,2].forEach(d=>{const it=g.w.it[g.i+d];if(it)gyFr(it[0]).forEach(k=>gyLoad(it[0],k,d===0))})}
@@ -4182,7 +3619,7 @@ function gyPre(){const g=S.gy;if(!g)return;[0,1,2].forEach(d=>{const it=g.w.it[g
 function gyPreWo(w){if(!w||!w.it)return;w.it.forEach((it,i)=>{gyFr(it[0]).forEach(k=>{if(i<3||k===0)gyLoad(it[0],k,i<2)})})}
 function gyGo(ph){const g=S.gy,{it,x}=gyCur(),n=Date.now();g.ph=ph;g.cn=0;
   g.end=ph==='prep'?n+(g.first?5000:3000):ph==='rest'?n+(it[3]!=null?it[3]:g.w.r)*1000:(x.t==='t'?n+it[2]*1000:null);g.first=false;
-  if(ph==='work')sfx('work');else if(ph==='rest')sfx('rest');gyPre();gyLdInit(g);gyVoz(ph)}
+  if(ph==='work')sfx('work');else if(ph==='rest')sfx('rest');gyPre();gyLdInit(g);{const m=$('#gy-mup');if(m)m.remove()}}
 function gyNext(){const g=S.gy;if(!g||g.paused)return;const{it,x}=gyCur(),last=g.i>=g.w.it.length-1;
   if(g.ph==='prep'){gyGo('work')}
   else if(g.ph==='work'){gyLdCommit(g);{const c=gyCur().x.id;(g.dn||(g.dn={}))[c]=(g.dn[c]||0)+1}g.sets++;gyPerSet(g);if(g.s>=it[1]&&last){gyDone(true);return}gyGo('rest')}
@@ -4192,7 +3629,7 @@ function gyNext(){const g=S.gy;if(!g||g.paused)return;const{it,x}=gyCur(),last=g
 function gyJump(d){const g=S.gy;if(!g||g.paused)return;const n=g.i+d;if(n<0)return;if(n>=g.w.it.length){gyDone(true);return}g.i=n;g.s=1;gyGo(gyCur().x.t==='t'?'prep':'work');gyPaint()}
 function gyPause(){const g=S.gy;if(!g)return;g.paused=!g.paused;
   if(g.paused){g._e=!!g.end;g.rem=g.end?Math.max(0,g.end-Date.now()):0;g.end=null}else{if(g._e)g.end=Date.now()+g.rem;g._e=false;g.last=Date.now()}
-  sfx('pause');if(g.paused)gyVozStop();gyPaint()}
+  sfx('pause');gyPaint()}
 function gyAdd15(){const g=S.gy;if(g&&g.end&&!g.paused)g.end+=15000}
 function gyTick(){const g=S.gy;if(!g)return;const now=Date.now(),dt=Math.min(1000,now-g.last),W=gyW();g.last=now;
   if(!g.paused){{const M=gyMul(g);g.wc=(g.wc||0)+dt*M.cm;g.wx=(g.wx||0)+dt*M.xm}if(g.ph==='work'){g.work+=dt;g.kc+=gyCur().x.m*W*dt/3.6e6}else{g.rest+=dt;g.kc+=GY_REST*W*dt/3.6e6}
@@ -4218,8 +3655,8 @@ function gyBody(){const g=S.gy,{it,x}=gyCur(),nx=g.w.it[g.i+1],rest=g.ph==='rest
    <div class="flex gap-2">${g.i>0?btn('gyJump(-1)','Anterior','chevron-left'):''}${btn('gyJump(1)',g.i<g.w.it.length-1?'Pular exercício':'Finalizar','chevron-right')}</div></div></div></div>`}
 function gyQuit(){const g=S.gy;if(!g)return;const ok=g.sets>0&&(g.work+g.rest)/1000>=30;
   if(!confirm(ok?'Encerrar o treino agora? O que você já fez será salvo.':'Sair do treino? Nada será salvo.'))return;
-  if(ok)gyDone(false);else{clearInterval(gyT);S.gy=null;wakeOff();gyVozStop();const el=$('#gyp');if(el)el.remove()}}
-function gyDone(ok){const g=S.gy;if(!g)return;clearInterval(gyT);S.gy=null;wakeOff();gyVozStop();const el=$('#gyp');if(el)el.remove();
+  if(ok)gyDone(false);else{clearInterval(gyT);S.gy=null;wakeOff();const el=$('#gyp');if(el)el.remove()}}
+function gyDone(ok){const g=S.gy;if(!g)return;clearInterval(gyT);S.gy=null;wakeOff();const el=$('#gyp');if(el)el.remove();
   const p=profile(),secs=Math.round((g.work+g.rest)/1000),kcal=Math.round(g.kc);
   if(secs<30||g.sets<1){toast('Treino muito curto para ser salvo');render();return}
   const{coins,xp}=gyNow(g,ok,secs),
@@ -4228,7 +3665,7 @@ function gyDone(ok){const g=S.gy;if(!g)return;clearInterval(gyT);S.gy=null;wakeO
   if(eq){const px=Math.round(xp*(1+(petFx(p).pxp||0)/100)),M=PD(p),o=M[eq]||(M[eq]={xp:0}),x0=+o.xp||0,l0=petInfo(x0).l;o.xp=x0+px;pet={id:eq,xp:px,l0,l1:petInfo(o.xp).l,x0,x1:o.xp}}
   ACH(p);const y=gyD(p);y.log.unshift({id:uid(),d:Date.now(),w:g.w.id,n:g.w.n,t:secs,k:kcal,s:g.sets,ok:ok?1:0,x:g.dn&&Object.keys(g.dn).length?g.dn:undefined});if(y.log.length>120)y.log.length=120;y.log.forEach(e=>{if(e.x&&e.d<Date.now()-21*864e5)delete e.x});
   const badges=achGym(p,g,ok,secs,kcal,!!eq,!!g.w.pg&&ok);gySave();const res={mascot:eq,xp0,xp1:gm.xp,xp,coins,lv0,lv1,pet,badges,mb:{c:coins-gyRew(secs,ok).coins,x:xp-gyRew(secs,ok).xp}};
-  render();sfx(ok?'win':'end');gyVozFim(ok);setTimeout(()=>gyResult(res,{ok,secs,kcal,sets:g.sets,n:g.w.n,ex:g.w.it.length,pg:!!g.w.pg&&ok,vol:Math.round(g.vol||0),pr:g.pr||0}),300)}
+  render();sfx(ok?'win':'end');setTimeout(()=>gyResult(res,{ok,secs,kcal,sets:g.sets,n:g.w.n,ex:g.w.it.length,pg:!!g.w.pg&&ok,vol:Math.round(g.vol||0),pr:g.pr||0}),300)}
 function gyResult(r,s){haptic('level');
   openModal(`<div class="text-center py-2">${sumHead()}<div class="text-[11px] uppercase tracking-wider text-zinc-400">${esc(s.n)}</div><h2 class="font-display text-4xl font-bold ${s.ok?'text-emerald-300':'text-white'}">${s.ok?'Treino concluído!':'Treino salvo'}</h2>
    <div class="grid grid-cols-2 gap-2 my-4 text-center">${[['Tempo',fmt(s.secs)],['Calorias',s.kcal.toLocaleString('pt-BR')+' kcal'],['Séries',s.sets],['Engrenagens','+'+r.coins.toLocaleString('pt-BR')],...(s.vol>0?[['Carga total',s.vol.toLocaleString('pt-BR')+' kg']]:[]),...(s.pr>0?[['Recordes batidos',s.pr]]:[])].map(x=>`<div class="rounded-lg bg-ink border border-line p-2"><div class="text-[11px] text-zinc-400">${x[0]}</div><div class="font-display text-xl font-bold text-neon">${x[1]}</div></div>`).join('')}</div>
