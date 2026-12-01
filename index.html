@@ -3096,7 +3096,7 @@ function gyChk(p){if(!p.classList.contains('an')||p.classList.contains('rdy'))re
 const gyIc='<i data-lucide="dumbbell" class="gyic absolute inset-0 m-auto w-10 h-10 text-zinc-700"></i>';
 const gyTf=()=>'';   /* as poses do RepDB já vêm centralizadas e na mesma escala */
 const GY_LOADED=new Set();
-const gyImgTag=(id,k,ld,still)=>{const ok=GY_LOADED.has(gyK(id,k));return `<img class="f${k+1}" loading="${ok?'eager':ld}"${ld==='eager'&&k===0?' fetchpriority="high"':''} src="${gyImg(id,k)}" data-fb="${gyFb(id,k).join('|')}" alt="" crossorigin="anonymous" draggable="false" decoding="async"${ok?' data-ok="1"':''} style="${gyTf(id,k,still)}" onload="gyLd(this)" onerror="gyErr(this)">`};
+const gyImgTag=(id,k,ld,still)=>{const ok=GY_LOADED.has(gyK(id,k));return `<img class="f${k+1}" loading="eager"${ld==='eager'&&k===0?' fetchpriority="high"':''} src="${gyImg(id,k)}" data-fb="${gyFb(id,k).join('|')}" alt="" crossorigin="anonymous" draggable="false" decoding="async"${ok?' data-ok="1"':''} style="${gyTf(id,k,still)}" onload="gyLd(this)" onerror="gyErr(this)">`};
 /* animado (1º e último quadro, vai-e-vem com fade longo): Biblioteca, detalhe do exercício e execução guiada */
 const gyFr=id=>{const x=GY_BY[id];return x&&x.i==='m'?[0]:[0,1]};   /* 2 poses animam em vai-e-vem; pose única fica parada */
 const gyAnim=(id,cls='',ld='eager')=>{const F=gyFr(id);if(F.length<2)return gyStill(id,cls,ld);
