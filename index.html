@@ -3086,17 +3086,17 @@ const gyFb=(id,i)=>{const f=gyFile(id,i),f2=f.replace(/(^|-)db(?=-)/g,'$1dumbbel
 const gyK=(id,k)=>(GY_BY[id]||{id}).id+':'+k;
 /* se o quadro falhar, tenta uma vez a fonte reserva; se falhar de novo, remove a <img> (fica o ícone / os quadros restantes) */
 /* vigia: imagem que passa de 6 s sem carregar tenta a próxima fonte (conexão que trava não deixa a tela em branco) */
-setInterval(()=>{const now=Date.now();document.querySelectorAll('.gyan img:not([data-ok])').forEach(im=>{if(im.complete&&im.naturalWidth>0){gyLd(im);return}const t=+im.dataset.t||0;if(!t){im.dataset.t=now;return}if(now-t>6000&&!im.complete){im.dataset.t=now;gyErr(im)}})},500);
+setInterval(()=>{const now=Date.now();document.querySelectorAll('.gyan img:not([data-ok])').forEach(im=>{if(im.complete&&im.naturalWidth>0){gyImgOk(im);return}const t=+im.dataset.t||0;if(!t){im.dataset.t=now;return}if(now-t>6000&&!im.complete){im.dataset.t=now;gyErr(im)}})},500);
 function gyErr(im){const fn=(im.getAttribute('src')||'').split('?')[0].split('/').pop();if(!im.dataset.lt&&GY_LM.has(fn)&&im.src!==GY_LM.get(fn)){im.dataset.lt=1;im.src=GY_LM.get(fn);return}
   const l=(im.dataset.fb||'').split('|').filter(Boolean);if(l.length){im.dataset.fb=l.slice(1).join('|');im.src=l[0]}else{const p=im.parentNode;im.remove();if(p){if(!p.querySelector('img[data-ok]'))p.classList.add('ko');gyChk(p)}}}
 /* quadro carregado: some o ícone; a animação só começa quando TODOS os quadros estão prontos (evita piscar com quadro faltando) */
-function gyLd(im){const p=im.parentNode;im.dataset.ok=1;p.classList.add('ok');gyChk(p)}
+function gyImgOk(im){const p=im.parentNode;im.dataset.ok=1;p.classList.add('ok');gyChk(p)}
 function gyChk(p){if(!p.classList.contains('an')||p.classList.contains('rdy'))return;const L=p.querySelectorAll('img');
   if(L.length>1&&[...L].every(i=>i.dataset.ok)){p.classList.add('rdy');requestAnimationFrame(()=>syncAnims([p]))}}   /* syncAnims: todas as miniaturas na mesma fase */
 const gyIc='<i data-lucide="dumbbell" class="gyic absolute inset-0 m-auto w-10 h-10 text-zinc-700"></i>';
 const gyTf=()=>'';   /* as poses do RepDB já vêm centralizadas e na mesma escala */
 const GY_LOADED=new Set();
-const gyImgTag=(id,k,ld,still)=>{const ok=GY_LOADED.has(gyK(id,k));return `<img class="f${k+1}" loading="eager"${ld==='eager'&&k===0?' fetchpriority="high"':''} src="${gyImg(id,k)}" data-fb="${gyFb(id,k).join('|')}" alt="" crossorigin="anonymous" draggable="false" decoding="async"${ok?' data-ok="1"':''} style="${gyTf(id,k,still)}" onload="gyLd(this)" onerror="gyErr(this)">`};
+const gyImgTag=(id,k,ld,still)=>{const ok=GY_LOADED.has(gyK(id,k));return `<img class="f${k+1}" loading="eager"${ld==='eager'&&k===0?' fetchpriority="high"':''} src="${gyImg(id,k)}" data-fb="${gyFb(id,k).join('|')}" alt="" crossorigin="anonymous" draggable="false" decoding="async"${ok?' data-ok="1"':''} style="${gyTf(id,k,still)}" onload="gyImgOk(this)" onerror="gyErr(this)">`};
 /* animado (1º e último quadro, vai-e-vem com fade longo): Biblioteca, detalhe do exercício e execução guiada */
 const gyFr=id=>{const x=GY_BY[id];return x&&x.i==='m'?[0]:[0,1]};   /* 2 poses animam em vai-e-vem; pose única fica parada */
 const gyAnim=(id,cls='',ld='eager')=>{const F=gyFr(id);if(F.length<2)return gyStill(id,cls,ld);
