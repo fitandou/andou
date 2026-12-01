@@ -2026,7 +2026,7 @@ function perfil(){const p=profile(),h=p.history,hl=[...h.map(x=>({r:x,d:x.date})
   return `<div class="space-y-4"><section class="rounded-2xl bg-panel border border-line p-4"><div class="flex items-start justify-between gap-3"><div class="min-w-0">${profBlock(p,72,true)}</div>
    <div class="shrink-0 flex flex-col gap-1.5"><button onclick="editProfileModal()" class="text-[11px] px-2 py-1.5 rounded-lg border border-line text-zinc-400 hover:text-neon hover:border-neon flex items-center gap-1.5 whitespace-nowrap"><i data-lucide="pencil" class="w-3 h-3 shrink-0"></i>Editar perfil</button><button onclick="photoModal()" class="text-[11px] px-2 py-1.5 rounded-lg border border-line text-zinc-400 hover:text-neon hover:border-neon flex items-center gap-1.5 whitespace-nowrap"><i data-lucide="camera" class="w-3 h-3 shrink-0"></i>Alterar foto</button><button onclick="visitorView('${p.id}')" class="text-[11px] px-2 py-1.5 rounded-lg border border-line text-zinc-400 hover:text-neon hover:border-neon flex items-center gap-1.5 whitespace-nowrap"><i data-lucide="eye" class="w-3 h-3 shrink-0"></i>Ver como visitante</button><button onclick="deleteProfile()" class="text-[11px] px-2 py-1.5 rounded-lg border border-line text-zinc-400 hover:text-ember hover:border-ember flex items-center gap-1.5 whitespace-nowrap"><i data-lucide="trash-2" class="w-3 h-3 shrink-0"></i>Excluir perfil</button></div></div>
    <div class="mt-3"><div class="font-display text-4xl font-bold">${esc(p.name)}</div><div class="text-sm text-zinc-400">${p.sex==='f'?'Mulher':p.sex==='m'?'Homem':'Sexo não definido'} · ${p.weight} kg · ${p.height} cm · IMC ${bmi.toFixed(1)}</div><div class="text-sm text-emerald-300 mt-0.5">Nível ${lvInfo(G(p).xp).l} · ${lvInfo(G(p).xp).cur.toLocaleString('pt-BR')}/${lvInfo(G(p).xp).need.toLocaleString('pt-BR')} XP</div></div>
-   ${pinRow(p)}<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mt-5">${stat('Quilometragem total',km.toFixed(1)+' km')}${stat('Tempo total',fmt(t))}${stat('Treinos',h.length+G(p).del.n)}${stat('Rotas com recorde',bests.length)}${stat('Nível',lvInfo(G(p).xp).l)}${stat('Engrenagens',G(p).coins.toLocaleString('pt-BR'),'text-white')}</div><div class="mt-3">${calBox(p,'bg-ink')}</div></section>${bmiCard(p)}${remCard(p)}
+   ${pinRow(p)}<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mt-5">${stat('Quilometragem total',km.toFixed(1)+' km')}${stat('Tempo total',fmt(t))}${stat('Treinos',h.length+G(p).del.n)}${stat('Rotas com recorde',bests.length)}${stat('Nível',lvInfo(G(p).xp).l)}${stat('Engrenagens',G(p).coins.toLocaleString('pt-BR'),'text-white')}</div><div class="mt-3">${calBox(p,'bg-ink')}</div></section>${bmiCard(p)}${remCard(p)}${gyImgCard()}
   <div class="grid md:grid-cols-2 gap-4">${streakCard(p)}
   <section class="rounded-2xl bg-panel border border-line p-4"><h3 class="font-display text-2xl font-bold mb-2">Histórico de treinos</h3>
    ${hl.length?`<ul class="max-h-[420px] overflow-y-auto">${hl.map(e=>e.g?gyHistRow(e.g):(x=>`<li onclick="histDetail('${x.id}')" onkeydown="if(event.key==='Enter')histDetail('${x.id}')" role="button" tabindex="0" class="py-2 px-1 border-b border-line last:border-0 cursor-pointer rounded-lg hover:bg-white/5 active:bg-white/10"><div class="flex justify-between gap-2"><span class="truncate font-medium">${esc(x.routeName)}</span><span class="text-xs ${x.done?'text-neon':'text-zinc-500'}">${x.mode==='horda'?(x.done?'Escapou da horda':'Alcançado pela horda'):x.done?'Concluída':'Parcial'}</span></div><div class="text-xs text-zinc-400">${new Date(x.date).toLocaleDateString('pt-BR')} · ${x.dist.toFixed(2)} km · ${fmt(x.time)} · ${x.avgSpd.toFixed(1)} km/h${x.avgHr?' · '+x.avgHr+' bpm':''} · Inclinação ${INT[x.inten||'off'].n}${(x.coins||x.pts)?' · <b class="text-neon">'+(x.coins||x.pts).toLocaleString('pt-BR')+' moedas</b>':''}${x.xp?' · '+x.xp.toLocaleString('pt-BR')+' XP (corredor)':''}${x.petXp&&MASCOTS[x.petId]?' · '+x.petXp.toLocaleString('pt-BR')+' XP ('+MASCOTS[x.petId].icon+' mascote)':''}${x.evTot?' · eventos '+(x.evOk||0)+'/'+x.evTot:''}</div></li>`)(e.r)).join('')}</ul>`:'<p class="text-sm text-zinc-400">Seus treinos aparecerão aqui depois do primeiro treino.</p>'}</section></div></div>`}
@@ -3085,14 +3085,16 @@ function gySug(p){const y=gyD(p);if(y.pg){const nw=awNextW(y);if(nw)return nw}
 /* ---------- peças visuais ---------- */
 /* RepDB: <id>-start.webp e <id>-peak.webp (2 poses) ou <id>-main.webp (pose única); i = 0 (início) ou 1 (pico) */
 const gyFile=(id,i)=>{const x=GY_BY[id]||{id,i:''};return x.id+'-'+(x.i==='m'?'main':i?'peak':'start')+'.webp'};
-const gyImg=(id,i,b)=>(b||(gyLoc()?GY_LOC:GY_CDN))+gyFile(id,i);
+const GY_LM=new Map();   /* nome do arquivo → blob das imagens guardadas no aparelho (cache andou-ex); quando existe, é a 1ª fonte */
+const gyImg=(id,i,b)=>{const f=gyFile(id,i);if(!b&&GY_LM.has(f))return GY_LM.get(f);return(b||(gyLoc()?GY_LOC:GY_CDN))+f};
 const GY_CDN3='https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/',GY_CDN4='https://raw.githubusercontent.com/RepDB/exercise-dataset/main/images/flat/';
 const gyFb=(id,i)=>{const f=gyFile(id,i),f2=f.replace(/(^|-)db(?=-)/g,'$1dumbbell'),B=(gyLoc()?[GY_CDN,GY_CDN2]:[GY_CDN2]).concat([GY_CDN3,GY_CDN4]),u=B.map(b=>b+f);if(f2!==f)u.push(GY_CDN+f2,GY_CDN3+f2);return u};   /* alternativas se a 1ª falhar */   /* alternativas se a 1ª falhar */
 const gyK=(id,k)=>(GY_BY[id]||{id}).id+':'+k;
 /* se o quadro falhar, tenta uma vez a fonte reserva; se falhar de novo, remove a <img> (fica o ícone / os quadros restantes) */
 /* vigia: imagem que passa de 6 s sem carregar tenta a próxima fonte (conexão que trava não deixa a tela em branco) */
 setInterval(()=>{const now=Date.now();document.querySelectorAll('.gyan img:not([data-ok])').forEach(im=>{const t=+im.dataset.t||0;if(!t){im.dataset.t=now;return}if(now-t>6000&&!im.complete){im.dataset.t=now;gyErr(im)}})},2000);
-function gyErr(im){const l=(im.dataset.fb||'').split('|').filter(Boolean);if(l.length){im.dataset.fb=l.slice(1).join('|');im.src=l[0]}else{const p=im.parentNode;im.remove();if(p){if(!p.querySelector('img[data-ok]'))p.classList.add('ko');gyChk(p)}}}
+function gyErr(im){const fn=(im.getAttribute('src')||'').split('?')[0].split('/').pop();if(!im.dataset.lt&&GY_LM.has(fn)&&im.src!==GY_LM.get(fn)){im.dataset.lt=1;im.src=GY_LM.get(fn);return}
+  const l=(im.dataset.fb||'').split('|').filter(Boolean);if(l.length){im.dataset.fb=l.slice(1).join('|');im.src=l[0]}else{const p=im.parentNode;im.remove();if(p){if(!p.querySelector('img[data-ok]'))p.classList.add('ko');gyChk(p)}}}
 /* quadro carregado: some o ícone; a animação só começa quando TODOS os quadros estão prontos (evita piscar com quadro faltando) */
 function gyLd(im){const p=im.parentNode;im.dataset.ok=1;p.classList.add('ok');gyChk(p)}
 function gyChk(p){if(!p.classList.contains('an')||p.classList.contains('rdy'))return;const L=p.querySelectorAll('img');
@@ -3185,7 +3187,7 @@ const GY_MU={abductors:'Abdutores',adductors:'Adutores',anterior_deltoid:'Ombro 
 let gyRDp=null;
 function gyRD(){if(gyRDp)return gyRDp;gyRDp=fetch('exercicios-pt.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).catch(e=>{gyRDp=null;throw e});return gyRDp}
 /* ícone do músculo: ex/m/ (local) → CDN */
-const gyMuImg=k=>{const f=k.replace(/_/g,'-')+'.webp',fb=(gyLoc()?[GY_RB2+'images/muscles/'+f,GY_RB+'images/muscles/'+f]:[GY_RB+'images/muscles/'+f]).join('|');return `<img src="${gyLoc()?GY_LOC+'m/'+f:GY_RB2+'images/muscles/'+f}" data-fb="${fb}" alt="" loading="lazy" decoding="async" onerror="gyMuErr(this)" style="width:76px;height:76px;border-radius:8px;background:#fff;object-fit:contain;display:block">`};
+const gyMuImg=k=>{const f=k.replace(/_/g,'-')+'.webp',fb=(gyLoc()?[GY_RB2+'images/muscles/'+f,GY_RB+'images/muscles/'+f]:[GY_RB+'images/muscles/'+f]).join('|');return `<img src="${GY_LM.get(f)||(gyLoc()?GY_LOC+'m/'+f:GY_RB2+'images/muscles/'+f)}" data-fb="${fb}" alt="" loading="lazy" decoding="async" onerror="gyMuErr(this)" style="width:76px;height:76px;border-radius:8px;background:#fff;object-fit:contain;display:block">`};
 function gyMuErr(im){const l=(im.dataset.fb||'').split('|').filter(Boolean);if(l.length){im.dataset.fb=l.slice(1).join('|');im.src=l[0]}else im.style.visibility='hidden'}
 function gyXMore(id){const el=$('#gx-more');if(!el||el.dataset.id!==id)return;
   gyRD().then(m=>{const e=$('#gx-more');if(!e||e.dataset.id!==id)return;const r=m[id];if(!r){e.innerHTML='';return}
@@ -3536,6 +3538,19 @@ async function gyOffUrls(all){await GY_LOCALP;const base=GY_LOCAL?GY_LOC:GY_CDN;
   const mb=GY_LOCAL?GY_LOC+'m/':GY_RB2+'images/muscles/';Object.keys(GY_MU).forEach(k=>u.push(mb+k.replace(/_/g,'-')+'.webp'));
   u.push('exercicios-pt.json');return[...new Set(u)]}
 async function gyOffCount(){try{const c=await caches.open(GY_EXC);return(await c.keys()).length}catch(e){return 0}}
+/* fontes alternativas de um arquivo (ex/ → raw → jsDelivr → branch main), para o download não falhar quando uma delas está fora do ar */
+function gyAlt(u){const m=u.match(/([^\/?]+\.webp)$/);if(!m)return[u];const f=m[1];
+  if(/images\/muscles\//.test(u)||/(^|\/)ex\/m\//.test(u))return[...new Set([u,GY_RB2+'images/muscles/'+f,GY_RB+'images/muscles/'+f])];
+  const f2=f.replace(/(^|-)db(?=-)/g,'$1dumbbell'),a=[u,GY_CDN+f,GY_CDN2+f,GY_CDN3+f,GY_CDN4+f];if(f2!==f)a.push(GY_CDN+f2,GY_CDN3+f2);return[...new Set(a)]}
+/* lê as imagens guardadas no aparelho e cria blobs locais (GY_LM): a partir daí o app usa a cópia local antes da internet */
+let gyWarmP=null;
+function gyLocalWarm(){if(gyWarmP)return gyWarmP;return gyWarmP=(async()=>{try{if(!('caches' in window))return;const c=await caches.open(GY_EXC),nm=k=>k.url.split('?')[0].split('/').pop(),q=(await c.keys()).filter(k=>/\.webp$/.test(nm(k))&&!GY_LM.has(nm(k)));let i=0;
+  const w=async()=>{while(i<q.length){const k=q[i++];try{const r=await c.match(k);if(r)GY_LM.set(nm(k),URL.createObjectURL(await r.blob()))}catch(e){}}};await Promise.all([w(),w(),w(),w()])}catch(e){}finally{gyWarmP=null}})()}
+/* Perfil › card "Imagens da academia" */
+async function gyPerfilStat(){const el=$('#gy-pf-stat');if(!el)return;const n=await gyOffCount();let t='';try{const v=+localStorage.getItem('gyOff');if(v)t=' · último download em '+new Date(v).toLocaleDateString('pt-BR')}catch(e){}
+  el.innerHTML=n>1?`<b class="text-white">${n.toLocaleString('pt-BR')}</b> arquivos guardados neste aparelho${t}`:'Nenhuma imagem guardada ainda.'}
+function gyImgCard(){setTimeout(gyPerfilStat,80);setTimeout(gyPerfilStat,500);
+  return `<section class="rounded-2xl bg-panel border border-line p-4"><h3 class="font-display text-2xl font-bold mb-0.5 flex items-center gap-2"><i data-lucide="download" class="w-5 h-5 text-neon"></i>Imagens da academia</h3><p class="text-xs text-zinc-500 mb-3">Baixe as ilustrações dos exercícios e guarde no aparelho: elas passam a carregar na hora e funcionam sem internet.</p><div id="gy-pf-stat" class="text-sm text-zinc-300 mb-3">Verificando…</div><button onclick="gyOffUI()" class="w-full py-2.5 rounded-xl bg-brand text-white font-semibold flex items-center justify-center gap-2"><i data-lucide="download" class="w-4 h-4"></i>Baixar e guardar imagens</button></section>`}
 async function gyOffUI(){
   if(!('caches' in window)){openModal('<div class="space-y-3"><h2 class="font-display text-3xl font-bold">Uso offline</h2><p class="text-sm text-zinc-300">Este navegador não permite guardar arquivos para uso offline. Instale o app na tela inicial e tente de novo.</p><button onclick="closeModal()" class="w-full py-2.5 rounded-lg border border-line">Fechar</button></div>','max-w-md');return}
   await GY_LOCALP;const [ua,up,have]=await Promise.all([gyOffUrls(true),gyOffUrls(false),gyOffCount()]),per=GY_LOCAL?6.4:16.5,mb=n=>Math.max(1,Math.round(n*per/1024));
@@ -3554,16 +3569,16 @@ async function gyOffRun(all){if(gyOffBusy)return;gyOffBusy=true;gyOffCancel=fals
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
   const c=await caches.open(GY_EXC);let done=0,fail=0,i=0;const tot=urls.length;
   const upd=()=>{const f=$('#go-fill'),t=$('#go-txt');if(f)f.style.width=Math.round(done/tot*100)+'%';if(t)t.textContent=`Baixando ${done} de ${tot}${fail?` · ${fail} não encontrados`:''}`};
-  const one=async()=>{while(i<tot&&!gyOffCancel){const u=urls[i++];try{const abs=new URL(u,location.href).href;if(!(await c.match(abs))){const r=await fetch(abs);if(r&&r.ok)await c.put(abs,r.clone());else fail++}}catch(e){fail++}done++;if(done%6===0||done===tot)upd()}};
+  const one=async()=>{while(i<tot&&!gyOffCancel){const u=urls[i++];let ok=false;try{const abs=new URL(u,location.href).href;if(await c.match(abs))ok=true;else{for(const cand of gyAlt(u)){try{const r=await fetch(new URL(cand,location.href).href);if(r&&r.ok&&!/text\/html/i.test(r.headers.get('content-type')||'')){await c.put(abs,r);ok=true;break}}catch(e){}}}}catch(e){}if(!ok)fail++;done++;if(done%6===0||done===tot)upd()}};
   upd();await Promise.all([one(),one(),one(),one(),one(),one()]);gyOffBusy=false;
-  const n=await gyOffCount(),h=$('#go-have');if(h)h.textContent=n;
+  const n=await gyOffCount(),h=$('#go-have');if(h)h.textContent=n;gyLocalWarm();gyPerfilStat();
   const b2=$('#go-btns');if(b2)b2.classList.remove('hidden');
   if(gyOffCancel){toast('Download interrompido');return}
   try{localStorage.setItem('gyOff',String(Date.now()))}catch(e){}
   try{const p=profile(),A=ACH(p);if(!A.s.goff){A.s.goff=1;achRun(p)}}catch(e){}
   const t2=$('#go-txt');if(t2)t2.textContent=fail?`Pronto, mas ${fail} arquivo(s) não foram encontrados (normal para ícones sem imagem).`:'Pronto! Os exercícios já funcionam sem internet.';
   toast('Exercícios guardados para uso offline')}
-async function gyOffClear(){if(!confirm('Remover os arquivos guardados para uso offline?'))return;try{await caches.delete(GY_EXC)}catch(e){}const h=$('#go-have');if(h)h.textContent='0';try{localStorage.removeItem('gyOff')}catch(e){}toast('Arquivos removidos')}
+async function gyOffClear(){if(!confirm('Remover os arquivos guardados para uso offline?'))return;try{await caches.delete(GY_EXC)}catch(e){}GY_LM.forEach(u=>{try{URL.revokeObjectURL(u)}catch(e){}});GY_LM.clear();gyPerfilStat();const h=$('#go-have');if(h)h.textContent='0';try{localStorage.removeItem('gyOff')}catch(e){}toast('Arquivos removidos')}
 
 /* ---------- mascote na academia ---------- */
 function gyPetOf(p){return p&&p.mascot&&MASCOTS[p.mascot]&&ownsItem(p,'mascot:'+p.mascot)?MASCOTS[p.mascot]:null}
@@ -3702,6 +3717,7 @@ async function boot(){
   S.cur=null;bootRemote=remote;applyInten();render()}
 /* Academia: baixa e decodifica todos os quadros em segundo plano logo ao abrir o app; quando a aba abre, as imagens já estão prontas (sem "pop in") */
 function gyPreloadAll(){if(window._gyPl)return;let w;try{const p=profile();w=p&&gySug(p)}catch(e){}if(!w||!w.it)return;window._gyPl=1;gyPreWo(w)}
+gyLocalWarm();
 setTimeout(gyPreloadAll,1500);
 boot();
 /* PWA: registra o service worker (exige https ou localhost) */
