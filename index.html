@@ -2810,8 +2810,7 @@ window.addEventListener('pagehide',()=>{if(S.mr.ch)mrSendEv('bye',{})});
 /* =====================================================================================================================
    ACADEMIA — treinos de musculação, em casa, HIIT e alongamento, com execução guiada (séries, repetições, descanso)
    · Exercícios e ilustrações: RepDB (repdb.co, github.com/RepDB/exercise-dataset, edição gratuita — exige o crédito "Exercise data by RepDB (repdb.co)",
-     que aparece no rodapé da aba e no detalhe do exercício). Cada exercício tem 2 poses (start/peak) em WebP. Ordem de busca: pasta ex/ do próprio site (cópias leves de 384 px, ver ex-imagens.zip),
-     depois jsDelivr e raw.githubusercontent (WebP 512 px do repositório), presas ao commit 240f802; aqui as poses se alternam em vai-e-vem com fade cruzado por CSS (.gyan). Exercícios de uma pose só (alongamentos e isometrias) ficam parados.
+     que aparece no rodapé da aba e no detalhe do exercício). Cada exercício tem 2 poses (start/peak) em WebP. Fonte: repositório original do RepDB (raw.githubusercontent, depois jsDelivr; WebP 512 px), preso ao commit 240f802; aqui as poses se alternam em vai-e-vem com fade cruzado por CSS (.gyan). Exercícios de uma pose só (alongamentos e isometrias) ficam parados.
      Animação só na Biblioteca, no detalhe do exercício e na execução guiada; nas listas de treinos aparece a 1ª pose parada (loading=lazy).
    · O catálogo embutido (GY_EX) tem nome em português, grupo, equipamento, nível, MET e marcas de segurança; passo a passo, dicas e músculos vêm do arquivo exercicios-pt.json (textos do RepDB
      traduzidos para português do Brasil; fica ao lado do index.html e é carregado só quando alguém abre o detalhe de um exercício). GY_OLD/GY_ALI convertem IDs antigos (workout-guide e free-exercise-db) de treinos já salvos.
@@ -2822,14 +2821,9 @@ window.addEventListener('pagehide',()=>{if(S.mr.ch)mrSendEv('bye',{})});
 const GY_RSHA='240f80216db18050f19d9cd8402ca126476d2b96';
 const GY_RB='https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@'+GY_RSHA+'/';                  /* fonte principal: jsDelivr (cache longo) */
 const GY_RB2='https://raw.githubusercontent.com/RepDB/exercise-dataset/'+GY_RSHA+'/';          /* reserva, se a principal falhar */
-/* ordem de busca: ex/ (se existir) → raw.githubusercontent → jsDelivr. O raw é a fonte principal: o repositório (45 MB) fica no limite do jsDelivr, que às vezes falha. */
-const GY_CDN=GY_RB2+'images/flat/',GY_CDN2=GY_RB+'images/flat/',GY_LOC='ex/';
-/* GY_LOCAL: a pasta ex/ existe no site? (null = testando; enquanto não sabe, usa a CDN). Cópias locais são ~2,6x mais leves e ficam no cache do app. */
-let GY_LOCAL=null,GY_LOCALP;
-/* teste com <img> (e não fetch): o fetch é bloqueado ao abrir o index.html direto do disco (file://), o que fazia o app ignorar a pasta ex/ e depender só da internet */
-GY_LOCALP=new Promise(ok=>{let done=false;const fin=v=>{if(done)return;done=true;GY_LOCAL=v;ok()};
-  try{const t=new Image();t.onload=()=>fin(true);t.onerror=()=>fin(false);t.src=GY_LOC+'push-up-start.webp?t='+Date.now();setTimeout(()=>fin(false),5000)}catch(e){fin(false)}});
-const gyLoc=()=>GY_LOCAL!==false;   /* enquanto o teste não termina (null), tenta a pasta ex/ primeiro: se faltar, as alternativas da internet entram sozinhas */
+/* fonte das imagens: 100% o repositório original do RepDB — raw.githubusercontent (principal) → jsDelivr → branch main. Não depende de pasta do site. */
+const GY_CDN=GY_RB2+'images/flat/',GY_CDN2=GY_RB+'images/flat/';
+const GY_LOCAL=false,GY_LOCALP=Promise.resolve(),gyLoc=()=>false;   /* (mantidos só por compatibilidade: a pasta ex/ não é mais usada) */
 const GY_G={pei:'Peito',cos:'Costas',omb:'Ombros',bic:'Bíceps',tri:'Tríceps',per:'Pernas',glu:'Glúteos',pan:'Panturrilhas',abd:'Abdômen',ant:'Antebraço',car:'Cardio',alo:'Alongamento'};
 const GY_E={c:'Peso corporal',h:'Halteres',b:'Barra',m:'Máquina',k:'Cabo',o:'Corda',e:'Elástico',a:'Aeróbico',p:'Barra fixa',w:'Parede',t:'Toalha',d:'Anilha',l:'Kettlebell',r:'Batente',x:'Caixa/degrau',n:'Banco',i:'Cadeira',s:'Bola suíça',z:'Outros equipamentos'};
 const GY_Q={dumbbell:'Halteres',barbell:'Barra',kettlebell:'Kettlebell',cable:'Cabo',pull_up_bar:'Barra fixa',ez_bar:'Barra W',resistance_band:'Elástico',smith_machine:'Smith',flat_bench:'Banco',loop_band:'Mini band',suspension_trainer:'TRX',rings:'Argolas',bosu_ball:'Bosu',stability_ball:'Bola suíça',leg_press:'Leg press',dip_station:'Paralelas',plates:'Anilha',leg_curl:'Mesa flexora',dip_machine:'Máquina de mergulho',battle_rope:'Corda naval',lat_pulldown_machine:'Puxador',plyo_box:'Caixa',hack_squat:'Hack squat',treadmill:'Esteira',leg_extension:'Cadeira extensora',standing_calf_raise_machine:'Máquina de panturrilha',shoulder_press_machine:'Máquina de ombros',plate_loaded_lateral_raise_machine:'Máquina de elevação lateral',sled:'Trenó',ab_wheel:'Roda abdominal',air_bike:'Air bike',assisted_pullup_machine:'Máquina assistida',chest_press_machine:'Máquina de supino',seated_row_machine:'Máquina de remada',bicycle:'Bicicleta',elliptical:'Elíptico',trap_bar:'Barra hexagonal',hip_abduction_machine:'Cadeira abdutora',hip_adduction_machine:'Cadeira adutora',jump_rope:'Corda de pular',back_extension_machine:'Máquina lombar',bicep_curl_machine:'Máquina de bíceps',chest_fly_machine:'Máquina de crucifixo',preacher_curl_machine:'Máquina Scott',reverse_fly_machine:'Máquina de voador inverso',ab_crunch_machine:'Máquina de abdominal',tricep_extension_machine:'Máquina de tríceps',medicine_ball:'Medicine ball',slam_ball:'Slam ball',wall_ball:'Wall ball',glute_ham_developer:'Banco GHD',pec_deck:'Voador (peck deck)',donkey_calf_raise_machine:'Máquina burro',hip_thrust_machine:'Máquina de elevação de quadril',plate_loaded_dip_machine:'Máquina de mergulho (carga)',shrug_machine:'Máquina de encolhimento',climbing_rope:'Corda de escalada',wrist_roller:'Rolo de punho',sandbag:'Saco de areia',seated_calf_raise_machine:'Panturrilha sentado (máquina)',ski_erg:'SkiErg',stair_climber:'Escada ergométrica',stationary_bike:'Bicicleta ergométrica',rower:'Remo'};
@@ -3086,9 +3080,9 @@ function gySug(p){const y=gyD(p);if(y.pg){const nw=awNextW(y);if(nw)return nw}
 /* RepDB: <id>-start.webp e <id>-peak.webp (2 poses) ou <id>-main.webp (pose única); i = 0 (início) ou 1 (pico) */
 const gyFile=(id,i)=>{const x=GY_BY[id]||{id,i:''};return x.id+'-'+(x.i==='m'?'main':i?'peak':'start')+'.webp'};
 const GY_LM=new Map();   /* nome do arquivo → blob das imagens guardadas no aparelho (cache andou-ex); quando existe, é a 1ª fonte */
-const gyImg=(id,i,b)=>{const f=gyFile(id,i);if(!b&&GY_LM.has(f))return GY_LM.get(f);return(b||(gyLoc()?GY_LOC:GY_CDN))+f};
+const gyImg=(id,i,b)=>{const f=gyFile(id,i);if(!b&&GY_LM.has(f))return GY_LM.get(f);return(b||GY_CDN)+f};
 const GY_CDN3='https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/images/flat/',GY_CDN4='https://raw.githubusercontent.com/RepDB/exercise-dataset/main/images/flat/';
-const gyFb=(id,i)=>{const f=gyFile(id,i),f2=f.replace(/(^|-)db(?=-)/g,'$1dumbbell'),B=(gyLoc()?[GY_CDN,GY_CDN2]:[GY_CDN2]).concat([GY_CDN3,GY_CDN4]),u=B.map(b=>b+f);if(f2!==f)u.push(GY_CDN+f2,GY_CDN3+f2);return u};   /* alternativas se a 1ª falhar */   /* alternativas se a 1ª falhar */
+const gyFb=(id,i)=>{const f=gyFile(id,i),f2=f.replace(/(^|-)db(?=-)/g,'$1dumbbell'),B=[GY_CDN2,GY_CDN3,GY_CDN4],u=B.map(b=>b+f);if(f2!==f)u.push(GY_CDN+f2,GY_CDN3+f2);return u};   /* alternativas se a 1ª falhar */   /* alternativas se a 1ª falhar */
 const gyK=(id,k)=>(GY_BY[id]||{id}).id+':'+k;
 /* se o quadro falhar, tenta uma vez a fonte reserva; se falhar de novo, remove a <img> (fica o ícone / os quadros restantes) */
 /* vigia: imagem que passa de 6 s sem carregar tenta a próxima fonte (conexão que trava não deixa a tela em branco) */
@@ -3186,8 +3180,8 @@ const GY_MU={abductors:'Abdutores',adductors:'Adutores',anterior_deltoid:'Ombro 
 /* passo a passo, dicas e músculos: exercicios-pt.json (textos do RepDB traduzidos para português do Brasil), carregado uma vez ao abrir um exercício */
 let gyRDp=null;
 function gyRD(){if(gyRDp)return gyRDp;gyRDp=fetch('exercicios-pt.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).catch(e=>{gyRDp=null;throw e});return gyRDp}
-/* ícone do músculo: ex/m/ (local) → CDN */
-const gyMuImg=k=>{const f=k.replace(/_/g,'-')+'.webp',fb=(gyLoc()?[GY_RB2+'images/muscles/'+f,GY_RB+'images/muscles/'+f]:[GY_RB+'images/muscles/'+f]).join('|');return `<img src="${GY_LM.get(f)||(gyLoc()?GY_LOC+'m/'+f:GY_RB2+'images/muscles/'+f)}" data-fb="${fb}" alt="" loading="lazy" decoding="async" onerror="gyMuErr(this)" style="width:76px;height:76px;border-radius:8px;background:#fff;object-fit:contain;display:block">`};
+/* ícone do músculo: cópia guardada → repositório original */
+const gyMuImg=k=>{const f=k.replace(/_/g,'-')+'.webp',fb=[GY_RB+'images/muscles/'+f].join('|');return `<img src="${GY_LM.get(f)||GY_RB2+'images/muscles/'+f}" data-fb="${fb}" alt="" loading="lazy" decoding="async" onerror="gyMuErr(this)" style="width:76px;height:76px;border-radius:8px;background:#fff;object-fit:contain;display:block">`};
 function gyMuErr(im){const l=(im.dataset.fb||'').split('|').filter(Boolean);if(l.length){im.dataset.fb=l.slice(1).join('|');im.src=l[0]}else im.style.visibility='hidden'}
 function gyXMore(id){const el=$('#gx-more');if(!el||el.dataset.id!==id)return;
   gyRD().then(m=>{const e=$('#gx-more');if(!e||e.dataset.id!==id)return;const r=m[id];if(!r){e.innerHTML='';return}
@@ -3532,19 +3526,19 @@ function gyMuUI(){const g=S.gy;if(!g)return;if($('#gy-mup')){$('#gy-mup').remove
   gyRD().then(m=>{const b=$('#gy-mubody');if(!b||b.dataset.id!==x.id)return;const r=m[x.id];if(r)b.innerHTML=gyMuRows(r)}).catch(()=>{const b=$('#gy-mubody');if(b)b.lastElementChild.textContent='As figuras precisam do arquivo exercicios-pt.json.'})}
 /* ---------- uso offline: baixa as ilustrações e os textos para o cache do app (andou-ex), que o sw.js serve sem internet ---------- */
 const GY_EXC='andou-ex';let gyOffCancel=false,gyOffBusy=false;
-async function gyOffUrls(all){await GY_LOCALP;const base=GY_LOCAL?GY_LOC:GY_CDN;let ids;
+async function gyOffUrls(all){await GY_LOCALP;const base=GY_CDN;let ids;
   if(all)ids=GY_EX.map(x=>x.id);else{const set=new Set();GY_PRE.forEach(w=>w.it.forEach(a=>set.add(a[0])));try{(gyD(profile()).cus||[]).forEach(w=>w.it.forEach(a=>set.add(a[0])))}catch(e){}ids=[...set].filter(i=>GY_BY[i]).map(i=>GY_BY[i].id)}
   const u=[];ids.forEach(id=>gyFr(id).forEach(k=>u.push(gyImg(id,k,base))));
-  const mb=GY_LOCAL?GY_LOC+'m/':GY_RB2+'images/muscles/';Object.keys(GY_MU).forEach(k=>u.push(mb+k.replace(/_/g,'-')+'.webp'));
+  const mb=GY_RB2+'images/muscles/';Object.keys(GY_MU).forEach(k=>u.push(mb+k.replace(/_/g,'-')+'.webp'));
   u.push('exercicios-pt.json');return[...new Set(u)]}
 async function gyOffCount(){try{const c=await caches.open(GY_EXC);return(await c.keys()).length}catch(e){return 0}}
-/* fontes alternativas de um arquivo (ex/ → raw → jsDelivr → branch main), para o download não falhar quando uma delas está fora do ar */
+/* fontes alternativas de um arquivo (raw → jsDelivr → branch main), para o download não falhar quando uma delas está fora do ar */
 function gyAlt(u){const m=u.match(/([^\/?]+\.webp)$/);if(!m)return[u];const f=m[1];
-  if(/images\/muscles\//.test(u)||/(^|\/)ex\/m\//.test(u))return[...new Set([u,GY_RB2+'images/muscles/'+f,GY_RB+'images/muscles/'+f])];
+  if(/images\/muscles\//.test(u))return[...new Set([u,GY_RB2+'images/muscles/'+f,GY_RB+'images/muscles/'+f])];
   const f2=f.replace(/(^|-)db(?=-)/g,'$1dumbbell'),a=[u,GY_CDN+f,GY_CDN2+f,GY_CDN3+f,GY_CDN4+f];if(f2!==f)a.push(GY_CDN+f2,GY_CDN3+f2);return[...new Set(a)]}
 /* lê as imagens guardadas no aparelho e cria blobs locais (GY_LM): a partir daí o app usa a cópia local antes da internet */
 let gyWarmP=null;
-function gyLocalWarm(){if(gyWarmP)return gyWarmP;return gyWarmP=(async()=>{try{if(!('caches' in window))return;const c=await caches.open(GY_EXC),nm=k=>k.url.split('?')[0].split('/').pop(),q=(await c.keys()).filter(k=>/\.webp$/.test(nm(k))&&!GY_LM.has(nm(k)));let i=0;
+function gyLocalWarm(){if(gyWarmP)return gyWarmP;return gyWarmP=(async()=>{try{if(!('caches' in window))return;const c=await caches.open(GY_EXC),nm=k=>k.url.split('?')[0].split('/').pop(),ks0=await c.keys();for(const k of ks0)if(/\/ex\//.test(k.url))await c.delete(k);const q=(await c.keys()).filter(k=>/\.webp$/.test(nm(k))&&!GY_LM.has(nm(k)));let i=0;
   const w=async()=>{while(i<q.length){const k=q[i++];try{const r=await c.match(k);if(r)GY_LM.set(nm(k),URL.createObjectURL(await r.blob()))}catch(e){}}};await Promise.all([w(),w(),w(),w()])}catch(e){}finally{gyWarmP=null}})()}
 /* Perfil › card "Imagens da academia" */
 async function gyPerfilStat(){const el=$('#gy-pf-stat');if(!el)return;const n=await gyOffCount();let t='';try{const v=+localStorage.getItem('gyOff');if(v)t=' · último download em '+new Date(v).toLocaleDateString('pt-BR')}catch(e){}
@@ -3553,10 +3547,10 @@ function gyImgCard(){setTimeout(gyPerfilStat,80);setTimeout(gyPerfilStat,500);
   return `<section class="rounded-2xl bg-panel border border-line p-4"><h3 class="font-display text-2xl font-bold mb-0.5 flex items-center gap-2"><i data-lucide="download" class="w-5 h-5 text-neon"></i>Imagens da academia</h3><p class="text-xs text-zinc-500 mb-3">Baixe as ilustrações dos exercícios e guarde no aparelho: elas passam a carregar na hora e funcionam sem internet.</p><div id="gy-pf-stat" class="text-sm text-zinc-300 mb-3">Verificando…</div><button onclick="gyOffUI()" class="w-full py-2.5 rounded-xl bg-brand text-white font-semibold flex items-center justify-center gap-2"><i data-lucide="download" class="w-4 h-4"></i>Baixar e guardar imagens</button></section>`}
 async function gyOffUI(){
   if(!('caches' in window)){openModal('<div class="space-y-3"><h2 class="font-display text-3xl font-bold">Uso offline</h2><p class="text-sm text-zinc-300">Este navegador não permite guardar arquivos para uso offline. Instale o app na tela inicial e tente de novo.</p><button onclick="closeModal()" class="w-full py-2.5 rounded-lg border border-line">Fechar</button></div>','max-w-md');return}
-  await GY_LOCALP;const [ua,up,have]=await Promise.all([gyOffUrls(true),gyOffUrls(false),gyOffCount()]),per=GY_LOCAL?6.4:16.5,mb=n=>Math.max(1,Math.round(n*per/1024));
+  await GY_LOCALP;const [ua,up,have]=await Promise.all([gyOffUrls(true),gyOffUrls(false),gyOffCount()]),per=16.5,mb=n=>Math.max(1,Math.round(n*per/1024));
   openModal(`<div class="space-y-3"><h2 class="font-display text-3xl font-bold">Uso offline</h2>
    <p class="text-sm text-zinc-300">Baixe as ilustrações e os textos dos exercícios para treinar na academia sem sinal. Os arquivos ficam guardados no aparelho.</p>
-   <p class="text-xs text-zinc-500">${GY_LOCAL?'Cópias leves da pasta ex/ do seu site.':'Pasta ex/ não encontrada: as imagens virão da internet (maiores). Para baixar menos, envie a pasta ex/ ao site.'}</p>
+   <p class="text-xs text-zinc-500">As imagens são baixadas do repositório original do RepDB (arquivos de 512 px).</p>
    <div class="rounded-xl bg-ink border border-line p-3 text-sm"><span id="go-have">${have}</span> arquivos já guardados no aparelho.</div>
    <div id="go-bar" class="hidden"><div class="h-2 rounded-full bg-line overflow-hidden"><div id="go-fill" style="height:100%;width:0%;background:#22d3ee;transition:width .2s"></div></div><div id="go-txt" class="text-xs text-zinc-400 mt-1"></div></div>
    <div id="go-btns" class="space-y-2">
