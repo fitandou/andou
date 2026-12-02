@@ -3343,7 +3343,9 @@ function gbSet(i,k,v){S.gb.it[i][k]=Math.min(k===1?10:999,Math.max(1,Math.round(
 function gbMove(i,d){const L=S.gb.it,j=i+d;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];gbSel()}
 function gbDel(i){S.gb.it.splice(i,1);gbSel()}
 function gbSave(){const b=S.gb,n=(b.n||'').trim();if(!n){toast('Dê um nome ao treino');return}if(!b.it.length){toast('Adicione ao menos um exercício');return}
-  const y=gyD(),w={id:b.id||'u'+uid(),n,c:'meus',l:2,r:b.r,d:'Treino criado por você.',it:b.it.map(a=>a.slice())},i=y.cus.findIndex(x=>x.id===w.id);
+  const y=gyD(),o=b.id?y.cus.find(x=>x.id===b.id):null,
+  /* ao editar, preserva os demais campos do treino (ex.: pg/ses = vínculo com o programa do personal virtual, que mantém a progressão semanal, o feedback e o bônus) */
+  w={...(o||{}),id:b.id||'u'+uid(),n,c:'meus',l:o&&o.l!=null?o.l:2,r:b.r,d:o&&o.d?o.d:'Treino criado por você.',it:b.it.map(a=>a.slice())},i=y.cus.findIndex(x=>x.id===w.id);
   if(i>=0)y.cus[i]=w;else y.cus.unshift(w);gySave();closeModal();render();toast('Treino salvo')}
 /* ---------- PERSONAL VIRTUAL ----------
    Avaliação (objetivo, foco, nível, dias da semana, tempo, aparelhos, cuidados) → o app monta um PROGRAMA: divisão por dia, aquecimento e alongamento, volume por grupo
