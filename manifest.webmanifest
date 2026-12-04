@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Andou! – Ciclismo Indoor",
+  "name": "Andou! – Seu plano ideal",
   "short_name": "Andou!",
-  "description": "Pedale em rotas reais, acompanhe seus treinos e evolua sua bike.",
+  "description": "Pedale em rotas reais, treine na academia com personal virtual e acompanhe sua evolução.",
   "lang": "pt-BR",
   "start_url": "./",
   "scope": "./",

@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a78d2">
-<title>Andou! – Ciclismo Indoor</title>
+<title>Andou! – Seu plano ideal</title>
 <link rel="icon" type="image/x-icon" href="andou%21.ico">
 <link rel="shortcut icon" type="image/x-icon" href="andou%21.ico">
 <script>/* guarda o evento de instalação assim que o navegador o dispara (antes do script principal carregar) */
@@ -312,6 +312,8 @@ const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast
 const uid=()=>Math.random().toString(36).slice(2,9);
 const fmt=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;return(h?h+':':'')+String(m).padStart(h?2:1,'0')+':'+String(r).padStart(2,'0')};
 const cssUrl=u=>encodeURI(u).replace(/'/g,'%27').replace(/"/g,'%22');
+/* logo da marca (figura em movimento) — mesmo desenho dos ícones do app; usa a cor do texto (currentColor) */
+const LOGO=c=>`<svg class="${c}" viewBox="90 77 340 340" fill="none" stroke="currentColor" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M296 196 L252 292"/><path d="M290 214 L346 248 L392 214"/><path d="M284 220 L232 244 L208 298"/><path d="M252 292 L328 332 L304 410"/><path d="M252 292 L196 352 L128 376"/><circle cx="322" cy="118" r="34" fill="currentColor" stroke="none"/></svg>`;
 const IN='w-full bg-ink border border-line rounded-lg px-3 py-2 text-sm';
 let toastT;
 function toast(m){const t=$('#toast');t.textContent=m;t.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>t.style.opacity=0,String(m).length>60?4500:2600)}
@@ -772,8 +774,8 @@ function visitorView(id,mode){const p=S.profiles.find(x=>x.id===id);if(!p)return
 function home(){
   const list=S.profiles.map(p=>`<div class="flex items-stretch gap-2"><button onclick="loginProfile('${p.id}')" class="flex-1 min-w-0 flex items-center gap-4 p-4 rounded-xl bg-panel border border-line hover:border-neon text-left">${avatar(p,52)}<div class="flex-1 min-w-0"><div class="font-display text-2xl font-bold truncate">${esc(p.name)}</div><div class="text-sm text-zinc-400 flex items-center gap-1.5">${p.pwh?'<i data-lucide="lock" class="w-3.5 h-3.5 shrink-0"></i>':''}Nível ${lvInfo(G(p).xp).l}</div></div><i data-lucide="chevron-right" class="text-zinc-500"></i></button><button onclick="visitorView('${p.id}')" title="Ver perfil público (visitante)" aria-label="Ver perfil público de ${esc(p.name)}" class="shrink-0 w-14 rounded-xl bg-panel border border-line hover:border-neon text-zinc-400 hover:text-neon grid place-items-center"><i data-lucide="eye" class="w-5 h-5"></i></button></div>`).join('')+(S.profiles.length?'<p class="text-xs text-zinc-500 pt-1 flex items-center gap-1.5"><i data-lucide="eye" class="w-3.5 h-3.5 shrink-0"></i>Toque no olho para ver o perfil público de alguém, sem senha.</p>':'');
   return `<main class="min-h-screen flex items-center justify-center p-4"><div class="w-full max-w-md">
-  <div class="flex items-center gap-2 mb-1 text-neon"><i data-lucide="bike" class="w-7 h-7"></i><span class="font-display text-4xl font-extrabold">Andou!</span></div>
-  <p class="text-zinc-400 mb-6">Quem vai pedalar hoje?</p>
+  <div class="flex items-center gap-2 mb-1 text-neon">${LOGO('w-7 h-7')}<span class="font-display text-4xl font-extrabold">Andou!</span></div>
+  <p class="text-zinc-400 mb-6">Quem vai treinar hoje?</p>
   <div class="space-y-3 mb-4">${list||'<div class="p-6 rounded-xl border border-dashed border-line text-center text-zinc-400">Nenhum perfil ainda. Crie o primeiro para começar a treinar.</div>'}</div>
   <button onclick="profileModal()" class="w-full py-3 rounded-xl bg-brand text-white font-semibold flex items-center justify-center gap-2"><i data-lucide="user-plus" class="w-5 h-5"></i>Criar novo perfil</button>
   ${STANDALONE||_installed?'':`<button onclick="instalarApp()" class="w-full mt-3 py-3 rounded-xl border border-line text-zinc-200 font-semibold flex items-center justify-center gap-2 hover:border-neon"><i data-lucide="download" class="w-5 h-5"></i>Instalar app</button>`}</div></main>`;}
@@ -846,9 +848,9 @@ async function notifEnable(){
   await pushSub();render();return true}
 function remInit(){const p=profile();if(p&&!isAdmin()&&p.rem&&p.rem.on&&notifPerm()==='granted')pushSub()}
 async function remNotify(title,body,tag){try{if(notifPerm()!=='granted')return false;
-  const reg=('serviceWorker' in navigator)?await navigator.serviceWorker.getRegistration():null,o={body,tag,icon:'icon-192.png',badge:'badge-96.png?v=2',data:{url:'./'}};
+  const reg=('serviceWorker' in navigator)?await navigator.serviceWorker.getRegistration():null,o={body,tag,icon:'icon-192.png',badge:'badge-96.png?v=3',data:{url:'./'}};
   if(reg&&reg.showNotification)await reg.showNotification(title,o);else new Notification(title,o);return true}catch(e){return false}}
-const remTest=()=>{remNotify('Andou! 🚴','Os lembretes estão funcionando.','teste').then(ok=>toast(ok?'Notificação enviada':'Não foi possível enviar a notificação'))};
+const remTest=()=>{remNotify('Andou! 💪','Os lembretes estão funcionando.','teste').then(ok=>toast(ok?'Notificação enviada':'Não foi possível enviar a notificação'))};
 /* aviso local: treino (no horário, nos dias escolhidos, se ainda não treinou hoje) e pesagem (a partir das 9h do dia). Uma vez por dia. */
 function remTick(){const p=profile();if(!p||isAdmin()||!p.rem||!p.rem.on||PUSH_ACTIVE||notifPerm()!=='granted')return;
   const now=new Date(),k=todayK(now),m=load(REM_K,{}),s=m[p.id]||(m[p.id]={}),mins=now.getHours()*60+now.getMinutes(),[hh,mm]=(p.rem.t||'18:00').split(':').map(Number),t0=hh*60+mm;
@@ -947,7 +949,7 @@ function adminEvent(){if(!isAdmin())return;const w=S.wo,r=route();
 function admBroadcast(){if(!isAdmin())return;
   openCenter(`<h2 class="font-display text-2xl font-bold mb-1">Notificar todos</h2><p class="text-sm text-zinc-400 mb-3">Envia uma notificação push <b>real</b> para todos os aparelhos registrados.</p>
    <form onsubmit="admBroadcastSend(event)" class="space-y-3">
-    <label class="block text-sm">Título<input name="t" required maxlength="60" value="Andou! 🚴" autocomplete="off" class="${IN} mt-1"></label>
+    <label class="block text-sm">Título<input name="t" required maxlength="60" value="Andou! 💪" autocomplete="off" class="${IN} mt-1"></label>
     <label class="block text-sm">Mensagem<textarea name="b" required maxlength="160" rows="3" class="${IN} mt-1"></textarea></label>
     <label class="block text-sm">Senha de envio<input name="k" type="password" required autocomplete="off" class="${IN} mt-1"></label>
     <div class="flex gap-2"><button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-xl border border-line font-semibold">Cancelar</button><button id="adm-bc-go" class="flex-1 py-2.5 rounded-xl bg-ember text-ink font-bold">Enviar</button></div></form>`)}
@@ -1363,7 +1365,7 @@ function homeTab(){
 function shell(){const p=profile();
   const tab=(id,ic,l)=>{const on=S.tab===id||(id==='treino'&&S.tab==='maratona');return `<button onclick="navTo('${id}')" aria-label="${id}" class="tabbtn relative ${on?'on':''} flex items-center gap-2 px-4 py-2 sm:py-2.5 text-sm font-semibold border-b-2 whitespace-nowrap ${on?'border-white text-white':'border-transparent text-white/70 hover:text-white'}"><i data-lucide="${ic}" class="w-4 h-4 shrink-0"></i><span class="lbl">${l}</span>${id==='treino'&&(S.wo.running||S.wo.dist>0)?'<span class="w-2 h-2 rounded-full bg-ember animate-pulse"></span>':''}${id==='perfil'&&wDue(p)?'<span class="absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-ember ring-2 ring-brand" aria-label="Atualizar peso"></span>':''}</button>`};
   return `<header class="bg-brand border-b border-white/15 sticky top-0 z-30"><div class="max-w-6xl mx-auto px-3 sm:px-4 flex items-center gap-x-2 sm:gap-x-4 flex-wrap">
-   <div class="flex items-center gap-2 text-white py-1.5 sm:py-3"><i data-lucide="bike" class="w-5 h-5 sm:w-6 sm:h-6"></i><span class="font-display text-2xl sm:text-3xl font-extrabold">Andou!</span></div>
+   <div class="flex items-center gap-2 text-white py-1.5 sm:py-3">${LOGO('w-5 h-5 sm:w-6 sm:h-6')}<span class="font-display text-2xl sm:text-3xl font-extrabold">Andou!</span></div>
    <nav class="flex overflow-x-auto order-3 w-full sm:order-none sm:w-auto sm:flex-1">${tab('home','house','Home')}${tab('academia','dumbbell','Academia')}${tab('treino','gauge','Pedalar')}${tab('rotas','map','Rotas')}${tab('loja','shopping-bag','Loja')}${tab('conquistas','award','Conquistas')}${tab('perfil','user','Perfil<span class="hidden sm:inline"> & Histórico</span>')}${isAdmin()?tab('adm','users','Perfis'):''}</nav>
    <button onclick="switchProfile()" class="flex items-center gap-2 ml-auto sm:ml-0 py-2" title="Trocar perfil">${syncDot()}${avatar(p,34)}<span class="text-sm hidden sm:block">${esc(p.name)}</span><i data-lucide="repeat" class="w-4 h-4 text-white/80"></i></button></div>${S.admBack&&!isAdmin()?`<div class="bg-ember text-ink text-xs font-bold px-3 py-1.5 flex items-center justify-between gap-2"><span class="truncate">Admin · gerenciando o perfil de ${esc(p.name)}</span><button onclick="switchProfile()" class="shrink-0 px-2.5 py-1 rounded-md bg-ink text-ember font-bold">Voltar ao Admin</button></div>`:''}</header>
   ${mainHtml(S.tab)}`}

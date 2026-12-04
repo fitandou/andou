@@ -1,6 +1,6 @@
 /* Service worker do Andou! – permite instalar o app e abrir mesmo offline.
    Para publicar uma versão nova do app, aumente o número em CACHE. */
-const CACHE='andou-v9';
+const CACHE='andou-v10';
 const EXC='andou-ex2';   /* ilustrações e textos dos exercícios (botão "Usar offline" do app): cache próprio, que não é apagado quando o app é atualizado */
 const SHELL=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','badge-96.png'];
 const OPT=['exercicios-pt.json'];   /* textos dos exercícios (passo a passo, dicas, músculos): entra no cache se existir, sem travar a instalação se faltar */
@@ -42,7 +42,7 @@ self.addEventListener('fetch',e=>{
 self.addEventListener('push',e=>{
   let d={};try{d=e.data?e.data.json():{}}catch(_){d={body:e.data?e.data.text():''}}
   e.waitUntil(self.registration.showNotification(d.title||'Andou!',{
-    body:d.body||'',tag:d.tag||undefined,icon:'icon-192.png',badge:'badge-96.png?v=2',data:{url:d.url||'./'}}))});
+    body:d.body||'',tag:d.tag||undefined,icon:'icon-192.png',badge:'badge-96.png?v=3',data:{url:d.url||'./'}}))});
 self.addEventListener('notificationclick',e=>{
   e.notification.close();const url=(e.notification.data&&e.notification.data.url)||'./';
   e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>{
