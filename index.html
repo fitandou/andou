@@ -313,7 +313,7 @@ const uid=()=>Math.random().toString(36).slice(2,9);
 const fmt=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;return(h?h+':':'')+String(m).padStart(h?2:1,'0')+':'+String(r).padStart(2,'0')};
 const cssUrl=u=>encodeURI(u).replace(/'/g,'%27').replace(/"/g,'%22');
 /* logo da marca (figura em movimento) — mesmo desenho dos ícones do app; usa a cor do texto (currentColor) */
-const LOGO=c=>`<svg class="${c}" viewBox="90 77 340 340" fill="none" stroke="currentColor" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M296 196 L252 292"/><path d="M290 214 L346 248 L392 214"/><path d="M284 220 L232 244 L208 298"/><path d="M252 292 L328 332 L304 410"/><path d="M252 292 L196 352 L128 376"/><circle cx="322" cy="118" r="34" fill="currentColor" stroke="none"/></svg>`;
+const LOGO=c=>`<svg class="${c}" viewBox="100 109 320 320" fill="none" stroke="currentColor" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M296 196 L252 292"/><path d="M290 214 L346 248 L392 214"/><path d="M284 220 L232 244 L208 298"/><path d="M252 292 L328 332 L304 410"/><path d="M252 292 L196 352 L128 376"/><circle cx="312" cy="145" r="34" fill="currentColor" stroke="none"/></svg>`;
 const IN='w-full bg-ink border border-line rounded-lg px-3 py-2 text-sm';
 let toastT;
 function toast(m){const t=$('#toast');t.textContent=m;t.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>t.style.opacity=0,String(m).length>60?4500:2600)}
